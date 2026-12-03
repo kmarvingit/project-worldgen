@@ -1,8 +1,58 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '@/views/HomeView.vue'
+import PlaceholderView from '@/views/PlaceholderView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [],
+  routes: [
+    {
+      path: '/',
+      name: 'home',
+      component: HomeView,
+    },
+    {
+      path: '/product',
+      name: 'product',
+      component: PlaceholderView,
+      props: { title: 'Product' },
+    },
+    {
+      path: '/cart',
+      name: 'cart',
+      component: PlaceholderView,
+      props: { title: 'Shopping Cart' },
+    },
+    {
+      path: '/contact',
+      name: 'contact',
+      component: PlaceholderView,
+      props: { title: 'Contact' },
+    },
+    {
+      path: '/imprint',
+      name: 'imprint',
+      component: PlaceholderView,
+      props: { title: 'Imprint' },
+    },
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: PlaceholderView,
+      props: { title: 'Privacy Policy' },
+    },
+    {
+      path: '/license',
+      name: 'license',
+      component: PlaceholderView,
+      props: { title: 'Software License' },
+    },
+    {
+      path: '/accessibility',
+      name: 'accessibility',
+      component: PlaceholderView,
+      props: { title: 'Accessibility' },
+    },
+  ],
 })
 
 export default router
