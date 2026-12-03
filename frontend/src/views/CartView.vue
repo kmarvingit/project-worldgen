@@ -140,7 +140,7 @@ const cartStore = useCartStore()
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 2rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .cart-items {

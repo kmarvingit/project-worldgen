@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
 import { useCartStore } from '@/stores/cartStore'
 import { useCheckoutStore } from '@/stores/checkoutStore'
 import { useOrderStore } from '@/stores/orderStore'
 import { formatPrice } from '@/utils/formatPrice'
 import CheckoutSteps from '@/components/checkout/CheckoutSteps.vue'
+import type { Country } from '@/types/country'
 
 import {
   UserRound,
@@ -14,14 +16,68 @@ import {
   ArrowLeft,
   ArrowRight,
   ShoppingCart,
+  Building2,
+  CircleCheck,
+  Circle,
 } from '@lucide/vue'
+import { fetchCountries } from '@/services/countryService'
 
+const countries = ref<Country[]>([])
+const loadingCountries = ref(true)
+const countryError = ref(false)
+
+async function loadCountries() {
+  loadingCountries.value = true
+  countryError.value = false
+
+  try {
+    countries.value = await fetchCountries()
+    if (countries.value.length === 0) {
+      countryError.value = true
+    }
+  } catch {
+    countryError.value = true
+  } finally {
+    loadingCountries.value = false
+  }
+}
+
+onMounted(loadCountries)
 const router = useRouter()
 const cartStore = useCartStore()
 const checkoutStore = useCheckoutStore()
 const orderStore = useOrderStore()
 
+const emailRegex =
+  /^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
+
+const emailValid = computed(() => emailRegex.test(checkoutStore.customer.email))
+
+const countryValid = computed(() =>
+  countries.value.some((country) => country.name === checkoutStore.customer.country),
+)
+
+const companyValid = computed(
+  () =>
+    checkoutStore.customer.customerType !== 'business' ||
+    checkoutStore.customer.companyName.trim().length > 0,
+)
+
+const canSubmit = computed(
+  () =>
+    !loadingCountries.value &&
+    !countryError.value &&
+    countryValid.value &&
+    emailValid.value &&
+    companyValid.value &&
+    cartStore.items.length > 0,
+)
+
 async function submitOrder() {
+  if (!canSubmit.value) {
+    return
+  }
+
   const order = orderStore.createOrder(cartStore.items)
 
   if (!order) {
@@ -31,6 +87,9 @@ async function submitOrder() {
   cartStore.clearCart()
 
   Object.assign(checkoutStore.customer, {
+    customerType: 'private',
+    companyName: '',
+    vatId: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -78,7 +137,86 @@ async function submitOrder() {
             <h2>Personal information</h2>
           </div>
 
+          <div class="customer-type-section">
+            <span class="customer-type-label">Customer type</span>
+
+            <div class="customer-type-selector">
+              <button
+                type="button"
+                class="customer-type"
+                :class="{ selected: checkoutStore.customer.customerType === 'private' }"
+                :aria-pressed="checkoutStore.customer.customerType === 'private'"
+                @click="checkoutStore.customer.customerType = 'private'"
+              >
+                <span class="customer-type-icons">
+                  <span class="customer-icon"><UserRound :size="26" /></span>
+                  <CircleCheck
+                    v-if="checkoutStore.customer.customerType === 'private'"
+                    :size="22"
+                  />
+                  <Circle v-else :size="22" />
+                </span>
+                <span class="customer-type-text">
+                  <strong>Private customer</strong>
+                  <span>For personal use</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="customer-type"
+                :class="{ selected: checkoutStore.customer.customerType === 'business' }"
+                :aria-pressed="checkoutStore.customer.customerType === 'business'"
+                @click="checkoutStore.customer.customerType = 'business'"
+              >
+                <span class="customer-type-icons">
+                  <span class="customer-icon"><Building2 :size="26" /></span>
+                  <CircleCheck
+                    v-if="checkoutStore.customer.customerType === 'business'"
+                    :size="22"
+                  />
+                  <Circle v-else :size="22" />
+                </span>
+                <span class="customer-type-text">
+                  <strong>Business customer</strong>
+                  <span>For companies and studios</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <div class="form-grid">
+            <div
+              v-if="checkoutStore.customer.customerType === 'business'"
+              class="company-details full-width"
+            >
+              <div class="company-heading">
+                <Building2 :size="22" />
+                <h3>Company details</h3>
+              </div>
+
+              <div class="form-field">
+                <label for="companyName">Company name</label>
+                <input
+                  id="companyName"
+                  v-model.trim="checkoutStore.customer.companyName"
+                  type="text"
+                  placeholder="Example Games GmbH"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="vatId">VAT identification number (optional)</label>
+                <input
+                  id="vatId"
+                  v-model.trim="checkoutStore.customer.vatId"
+                  type="text"
+                  placeholder="ATU12345678"
+                />
+              </div>
+            </div>
+
             <div class="form-field">
               <label for="firstName">First name</label>
 
@@ -112,7 +250,11 @@ async function submitOrder() {
                 type="email"
                 placeholder="john@example.com"
                 required
+                :class="{ 'invalid-input': checkoutStore.customer.email && !emailValid }"
               />
+              <p v-if="checkoutStore.customer.email && !emailValid" class="error-message">
+                Please enter a valid email address.
+              </p>
             </div>
           </div>
         </section>
@@ -163,14 +305,23 @@ async function submitOrder() {
 
             <div class="form-field full-width">
               <label for="country">Country</label>
-
-              <input
+              <select
                 id="country"
-                v-model.trim="checkoutStore.customer.country"
-                type="text"
-                placeholder="Austria"
+                v-model="checkoutStore.customer.country"
+                :disabled="loadingCountries || countryError"
                 required
-              />
+              >
+                <option disabled value="">
+                  {{ loadingCountries ? 'Loading countries...' : 'Select country' }}
+                </option>
+                <option v-for="country in countries" :key="country.Iso2" :value="country.name">
+                  {{ country.name }}
+                </option>
+              </select>
+              <div v-if="countryError" class="country-error">
+                <p class="error-message">Could not load countries.</p>
+                <button type="button" @click="loadCountries">Try again</button>
+              </div>
             </div>
           </div>
         </section>
@@ -225,7 +376,7 @@ async function submitOrder() {
 
         <!-- TODO: Independently implement legal checkout requirements -->
 
-        <button type="submit" class="primary-button">
+        <button type="submit" class="primary-button" :disabled="!canSubmit">
           Run demo order
           <ArrowRight :size="20" />
         </button>
@@ -327,22 +478,6 @@ async function submitOrder() {
   font-weight: 600;
 }
 
-.form-field input {
-  width: 100%;
-  min-width: 0;
-  background: var(--color-background);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  padding: 0.9rem 1rem;
-  font: inherit;
-}
-
-.form-field input:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .payment-method {
   display: flex;
   align-items: center;
@@ -439,7 +574,7 @@ async function submitOrder() {
   text-decoration: none;
 }
 
-.primary-button:hover {
+.primary-button:not(:disabled):hover {
   filter: brightness(1.1);
 }
 
@@ -498,6 +633,186 @@ async function submitOrder() {
 
   .page-heading h1 {
     font-size: 2rem;
+  }
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  min-width: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.9rem 1rem;
+  font: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.form-field select {
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Email validation */
+.form-field input.invalid-input {
+  border-color: #ef7777;
+}
+
+.form-field input.invalid-input:focus {
+  outline-color: #ef7777;
+}
+
+.error-message {
+  color: #ef7777;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.country-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Customer type selection */
+.customer-type-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.customer-type-label {
+  font-weight: 600;
+}
+
+.customer-type-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.customer-type-selector button.customer-type {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 1.25rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+  border-radius: 0.75rem;
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.customer-type-icons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.customer-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  background: #55d6a00a;
+  border-radius: 0.5rem;
+}
+
+.customer-type-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.customer-type-text strong {
+  font-size: 1.125rem;
+}
+
+.customer-type-text span {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.customer-type-selector button.customer-type:hover {
+  border-color: var(--color-accent);
+  background: var(--color-background);
+}
+
+.customer-type-selector button.customer-type.selected {
+  background: #55d6a012;
+  border-color: var(--color-accent);
+}
+
+.customer-type.selected .customer-type-icons,
+.customer-type.selected .customer-type-text strong {
+  color: var(--color-accent);
+}
+
+.customer-type.selected .customer-icon {
+  background: #55d6a020;
+}
+
+/* Company details */
+.company-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  min-width: 0;
+}
+
+.company-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.company-heading svg {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.company-heading h3 {
+  font-size: 1.125rem;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .customer-type-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .company-details {
+    padding: 1rem;
   }
 }
 </style>

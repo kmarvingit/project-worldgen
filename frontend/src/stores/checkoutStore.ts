@@ -4,6 +4,9 @@ import type { Customer } from '@/types/customer'
 
 export const useCheckoutStore = defineStore('checkout', () => {
   const customer = reactive<Customer>({
+    customerType: 'private',
+    companyName: '',
+    vatId: '',
     firstName: '',
     lastName: '',
     email: '',
