@@ -1,6 +1,9 @@
 <script setup lang="ts">
 defineEmits<{
   'toggle-theme': []
+  'increase-font-size': []
+  'decrease-font-size': []
+  'reset-font-size': []
 }>()
 </script>
 
@@ -33,6 +36,19 @@ defineEmits<{
         <RouterLink to="/cart" class="cart-button"> Cart </RouterLink>
       </nav>
 
+      <div class="font-size-controls" role="group" aria-label="Font size">
+        <button type="button" aria-label="Decrease font size" @click="$emit('decrease-font-size')">
+          A−
+        </button>
+
+        <button type="button" aria-label="Reset font size" @click="$emit('reset-font-size')">
+          A
+        </button>
+
+        <button type="button" aria-label="Increase font size" @click="$emit('increase-font-size')">
+          A+
+        </button>
+      </div>
       <button
         type="button"
         class="theme-button"
@@ -141,5 +157,41 @@ nav .cart-button.router-link-exact-active {
     margin-left: 0;
     gap: 1.25rem;
   }
+}
+
+.font-size-controls {
+  display: flex;
+  align-items: center;
+
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.font-size-controls button {
+  width: 3rem;
+  height: 2.75rem;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  color: var(--color-text);
+
+  border: none;
+  border-radius: 0;
+
+  font-size: var(--font-size-base);
+  cursor: pointer;
+}
+
+.font-size-controls button:not(:last-child) {
+  border-right: 1px solid var(--color-border);
+}
+
+.font-size-controls button:hover {
+  color: var(--color-accent);
+  background-color: var(--color-surface);
 }
 </style>

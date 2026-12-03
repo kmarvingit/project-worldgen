@@ -1,13 +1,40 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
+
+const fontSize = ref(100)
+
+function increaseFontSize() {
+  fontSize.value = Math.min(200, fontSize.value + 25)
+}
+
+function decreaseFontSize() {
+  fontSize.value = Math.max(100, fontSize.value - 25)
+}
+
+function resetFontSize() {
+  fontSize.value = 100
+}
+
+watch(
+  fontSize,
+  (value) => {
+    document.documentElement.style.fontSize = `${value}%`
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <div class="app-layout">
     <a class="skip-link" href="#main-content"> Skip to main content </a>
 
-    <AppHeader />
+    <AppHeader
+      @increase-font-size="increaseFontSize"
+      @decrease-font-size="decreaseFontSize"
+      @reset-font-size="resetFontSize"
+    />
 
     <main id="main-content" tabindex="-1">
       <RouterView />
