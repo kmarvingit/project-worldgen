@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <script setup lang="ts">
-import { Layers, SlidersHorizontal, Zap } from '@lucide/vue'
+import { Layers, SlidersHorizontal, Zap, Check } from '@lucide/vue'
 </script>
 
 <template>
@@ -53,6 +53,27 @@ import { Layers, SlidersHorizontal, Zap } from '@lucide/vue'
         <p>Designed for performance, scalability, and seamless integration.</p>
       </div>
     </article>
+  </section>
+
+  <section class="showcase">
+    <div class="showcase-image">
+      <!-- Image -->
+    </div>
+
+    <div class="showcase-content">
+      <h2>From Noise to Worlds</h2>
+
+      <p>
+        Turn simple parameters into rich, playable landscapes — from rolling hills to massive
+        mountain ranges.
+      </p>
+
+      <ul>
+        <li><Check size="1.25rem" aria-hidden="true" />Terrain, biomes, and climate</li>
+        <li><Check size="1.25rem" aria-hidden="true" />Erosion and realistic detail</li>
+        <li><Check size="1.25rem" aria-hidden="true" />Deterministic and seed-based</li>
+      </ul>
+    </div>
   </section>
 </template>
 
@@ -147,12 +168,13 @@ import { Layers, SlidersHorizontal, Zap } from '@lucide/vue'
 }
 
 .feature {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  border: 1px solid var(--color-border);
   gap: 1rem;
-  padding: 1.5rem;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
+  padding: 1.5rem;
   transition:
     background-color 0.3s ease,
     border-color 0.3s;
@@ -174,6 +196,55 @@ import { Layers, SlidersHorizontal, Zap } from '@lucide/vue'
   margin: 0;
 }
 
-h2 {
+/*
+.feature:not(:last-child)::after {
+  content: '';
+  position: absolute;
+
+  right: -1rem;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 1px;
+  height: 60%;
+
+  background-color: var(--color-border);
+}
+
+@media (max-width: 768px) {
+  .feature::after {
+    display: none;
+  }
+}
+*/
+.showcase {
+  width: var(--container-width);
+  max-width: var(--max-width);
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3rem;
+  align-items: center;
+
+  padding: 3rem 0;
+}
+
+.showcase-content ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+
+.showcase-content li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.showcase-content li svg {
+  color: var(--color-accent);
+  flex-shrink: 0;
 }
 </style>
