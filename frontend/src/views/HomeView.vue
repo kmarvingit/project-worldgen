@@ -1,5 +1,9 @@
 <script setup lang="ts"></script>
 
+<script setup lang="ts">
+import { Layers, SlidersHorizontal, Zap } from '@lucide/vue'
+</script>
+
 <template>
   <section class="hero">
     <div class="hero-container">
@@ -14,6 +18,41 @@
         Explore WorldGen <span aria-hidden="true">→</span>
       </RouterLink>
     </div>
+  </section>
+
+  <section class="features">
+    <article class="feature">
+      <div class="feature-icon">
+        <Layers size="2rem" aria-hidden="true" />
+      </div>
+
+      <div class="feature-content">
+        <h2>Procedural Generation</h2>
+        <p>Create vast, unique worlds with powerful and flexible generation tools.</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">
+        <SlidersHorizontal size="2rem" aria-hidden="true" />
+      </div>
+
+      <div class="feature-content">
+        <h2>Highly Customizable</h2>
+        <p>Shape your worlds with modular algorithms and intuitive controls.</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">
+        <Zap size="2rem" aria-hidden="true" />
+      </div>
+
+      <div class="feature-content">
+        <h2>Built for Games</h2>
+        <p>Designed for performance, scalability, and seamless integration.</p>
+      </div>
+    </article>
   </section>
 </template>
 
@@ -96,5 +135,45 @@
   opacity: 0.65;
   z-index: -1;
   pointer-events: none;
+}
+
+.features {
+  max-width: var(--max-width);
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid var(--color-border);
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 10px;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s;
+}
+
+.feature-icon {
+  width: 2rem;
+  height: 2rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feature-content h2 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  margin: 0;
+}
+
+h2 {
 }
 </style>

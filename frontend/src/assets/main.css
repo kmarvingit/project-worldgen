@@ -7,9 +7,18 @@
   --color-border: #344c43;
 
   --font-family: Arial, Helvetica, sans-serif;
-  --max-width: 1200px;
   --max-width: 1600px;
   --container-width: 82%;
+
+  /* Typography */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-md: 1.125rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 3rem;
 }
 
 * {
@@ -20,6 +29,7 @@ body {
   margin: 0;
   font-family: var(--font-family);
   background-color: var(--color-background);
+  font-size: var(--font-size-base);
   color: var(--color-text);
   line-height: 1.6;
 }
