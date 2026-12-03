@@ -63,6 +63,11 @@ const router = createRouter({
       name: 'order-confirmation',
       component: () => import('@/views/OrderConfirmationView.vue'),
     },
+    {
+      path: '/contact',
+      name: 'contact',
+      component: () => import('@/views/ContactView.vue'),
+    },
   ],
 })
 
