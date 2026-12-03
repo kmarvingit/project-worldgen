@@ -66,6 +66,10 @@ const cartStore = useCartStore()
           <p>Items: {{ cartStore.totalQuantity }}</p>
 
           <p>Total: {{ formatPrice(cartStore.totalPrice) }}</p>
+          <RouterLink to="/checkout" class="primary-button">
+            Proceed to checkout
+            <ArrowRight :size="20" />
+          </RouterLink>
         </section>
       </div>
     </main>
