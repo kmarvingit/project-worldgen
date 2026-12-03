@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import PlaceholderView from '@/views/PlaceholderView.vue'
+import CartView from '@/views/CartView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,13 +14,13 @@ const router = createRouter({
     {
       path: '/product',
       name: 'product',
-      component: PlaceholderView,
+      component: () => import('@/views/ProductView.vue'),
       props: { title: 'Product' },
     },
     {
       path: '/cart',
       name: 'cart',
-      component: PlaceholderView,
+      component: CartView,
       props: { title: 'Shopping Cart' },
     },
     {
