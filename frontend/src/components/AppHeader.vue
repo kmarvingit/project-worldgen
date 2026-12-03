@@ -1,16 +1,39 @@
 <script setup lang="ts">
-defineEmits<{
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { Menu, X, ShoppingCart } from '@lucide/vue'
+import { useCartStore } from '@/stores/cartStore'
+
+const emit = defineEmits<{
   'toggle-theme': []
   'increase-font-size': []
   'decrease-font-size': []
   'reset-font-size': []
 }>()
+
+const route = useRoute()
+const cartStore = useCartStore()
+const menuOpen = ref(false)
+const menuButton = ref<HTMLButtonElement | null>(null)
+
+function closeMenu() {
+  menuOpen.value = false
+}
+
+function closeMenuWithEscape() {
+  if (menuOpen.value) {
+    closeMenu()
+    menuButton.value?.focus()
+  }
+}
+
+watch(() => route.fullPath, closeMenu)
 </script>
 
 <template>
-  <header class="app-header">
+  <header class="app-header" @keydown.esc="closeMenuWithEscape">
     <div class="header-container">
-      <RouterLink to="/" class="brand">
+      <RouterLink to="/" class="brand" @click="closeMenu">
         <svg
           class="brand-icon"
           viewBox="0 0 24 24"
@@ -24,73 +47,117 @@ defineEmits<{
           <path d="m2 12 10 5 10-5" />
           <path d="m2 17 10 5 10-5" />
         </svg>
-
         <span>Project <span class="accent">WorldGen</span></span>
       </RouterLink>
 
-      <nav aria-label="Main navigation">
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/product">Product</RouterLink>
-        <RouterLink to="/contact">Contact</RouterLink>
+      <div class="mobile-actions">
+        <RouterLink
+          to="/cart"
+          class="mobile-cart"
+          :aria-label="`Shopping cart (${cartStore.totalQuantity})`"
+          @click="closeMenu"
+        >
+          <ShoppingCart :size="22" aria-hidden="true" />
+          <span>{{ cartStore.totalQuantity }}</span>
+        </RouterLink>
 
-        <RouterLink to="/cart" class="cart-button"> Cart </RouterLink>
-      </nav>
-
-      <div class="font-size-controls" role="group" aria-label="Font size">
-        <button type="button" aria-label="Decrease font size" @click="$emit('decrease-font-size')">
-          A−
-        </button>
-
-        <button type="button" aria-label="Reset font size" @click="$emit('reset-font-size')">
-          A
-        </button>
-
-        <button type="button" aria-label="Increase font size" @click="$emit('increase-font-size')">
-          A+
+        <button
+          ref="menuButton"
+          type="button"
+          class="menu-toggle"
+          :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'"
+          :aria-expanded="menuOpen"
+          aria-controls="header-navigation"
+          @click="menuOpen = !menuOpen"
+        >
+          <X v-if="menuOpen" :size="25" aria-hidden="true" />
+          <Menu v-else :size="25" aria-hidden="true" />
         </button>
       </div>
-      <button
-        type="button"
-        class="theme-button"
-        aria-label="Toggle color theme"
-        @click="$emit('toggle-theme')"
-      >
-        ☀
-      </button>
+
+      <div id="header-navigation" class="header-navigation" :class="{ 'is-open': menuOpen }">
+        <nav aria-label="Main navigation">
+          <RouterLink to="/" @click="closeMenu">Home</RouterLink>
+          <RouterLink to="/product" @click="closeMenu">Product</RouterLink>
+          <RouterLink to="/contact" @click="closeMenu">Contact</RouterLink>
+          <RouterLink to="/cart" class="cart-button" @click="closeMenu">
+            Cart <span v-if="cartStore.totalQuantity > 0">({{ cartStore.totalQuantity }})</span>
+          </RouterLink>
+        </nav>
+
+        <div class="header-controls">
+          <div class="font-size-controls" role="group" aria-label="Font size">
+            <button
+              type="button"
+              aria-label="Decrease font size"
+              @click="emit('decrease-font-size')"
+            >
+              A−
+            </button>
+            <button type="button" aria-label="Reset font size" @click="emit('reset-font-size')">
+              A
+            </button>
+            <button
+              type="button"
+              aria-label="Increase font size"
+              @click="emit('increase-font-size')"
+            >
+              A+
+            </button>
+          </div>
+          <button
+            type="button"
+            class="theme-button"
+            aria-label="Toggle color theme"
+            @click="emit('toggle-theme')"
+          >
+            ☀
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 </template>
 
 <style scoped>
+.app-header {
+  position: relative;
+  z-index: 20;
+  background: var(--color-background);
+}
+
 .header-container {
-  width: 90%;
-  max-width: var(--max-width);
+  width: var(--container-width, 90%);
+  max-width: var(--max-width, 1600px);
   margin: 0 auto;
-  padding: 1.25rem 0;
-  width: var(--container-width);
-  max-width: var(--max-width);
-  margin: 0 auto;
+  padding: 0.875rem 0;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-
+  gap: 0.65rem;
+  min-width: 0;
   color: var(--color-text);
   font-size: 1.4rem;
-  font-weight: bold;
+  font-weight: 700;
+  line-height: 1.3;
   text-decoration: none;
 }
 
+.brand > span {
+  overflow-wrap: anywhere;
+}
+
 .brand-icon {
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
   color: var(--color-accent);
 }
 
@@ -98,12 +165,21 @@ defineEmits<{
   color: var(--color-accent);
 }
 
+.header-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
 nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 2rem;
-  margin-left: auto;
 }
 
 nav a {
@@ -118,71 +194,53 @@ nav a.router-link-exact-active {
 }
 
 nav .cart-button {
-  background-color: var(--color-accent);
-  color: var(--color-background);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem;
   padding: 0.6rem 1.25rem;
-  border-radius: 8px;
+  background: var(--color-accent);
+  color: #101c19;
+  border-radius: 0.5rem;
   font-weight: 600;
 }
 
 nav .cart-button:hover,
 nav .cart-button.router-link-exact-active {
-  color: var(--color-background);
+  color: #101c19;
   text-decoration: underline;
 }
 
-.theme-button {
-  background: transparent;
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: 1.3rem;
-  cursor: pointer;
-}
-
-.theme-button:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-@media (max-width: 768px) {
-  .header-container {
-    gap: 1rem;
-  }
-
-  nav {
-    width: 100%;
-    margin-left: 0;
-    gap: 1.25rem;
-  }
+.header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .font-size-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
+  max-width: 100%;
 }
 
 .font-size-controls button {
-  width: 3rem;
-  height: 2.75rem;
-  padding: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.65rem;
   background: transparent;
   color: var(--color-text);
-
   border: none;
   border-radius: 0;
-
-  font-size: var(--font-size-base);
+  font: inherit;
   cursor: pointer;
 }
 
@@ -190,8 +248,124 @@ nav .cart-button.router-link-exact-active {
   border-right: 1px solid var(--color-border);
 }
 
-.font-size-controls button:hover {
+.theme-button,
+.menu-toggle,
+.mobile-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-button {
+  font-size: 1.3rem;
+}
+
+.font-size-controls button:hover,
+.theme-button:hover,
+.menu-toggle:hover {
   color: var(--color-accent);
-  background-color: var(--color-surface);
+  background: var(--color-surface);
+}
+
+.mobile-actions {
+  display: none;
+}
+
+/* Mobile navigation: use the same links and controls as on desktop. */
+@media (max-width: 1100px) {
+  .header-container {
+    width: 92%;
+    gap: 0.75rem;
+  }
+
+  .brand {
+    flex: 1 1 9rem;
+    font-size: 1.2rem;
+  }
+
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-left: auto;
+    max-width: 100%;
+  }
+
+  .mobile-cart {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #101c19;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-cart svg {
+    flex-shrink: 0;
+  }
+
+  .header-navigation {
+    display: none;
+    flex: 1 0 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+  }
+
+  .header-navigation.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.75rem;
+    border-radius: 0.4rem;
+  }
+
+  nav a:hover,
+  nav a.router-link-exact-active {
+    background: #55d6a012;
+    color: var(--color-accent);
+  }
+
+  nav .cart-button {
+    justify-content: flex-start;
+    padding: 0.75rem;
+  }
+
+  nav .cart-button:hover,
+  nav .cart-button.router-link-exact-active {
+    background: var(--color-accent);
+    color: #101c19;
+  }
+
+  .header-controls {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    justify-content: space-between;
+  }
 }
 </style>
