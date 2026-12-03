@@ -13,7 +13,6 @@ import {
 } from '@lucide/vue'
 import TerrainPreview from '@/components/TerrainPreview.vue'
 import PurchaseSection from '@/components/home/PurchaseSection.vue'
-import FeatureShowcaseSection from '@/components/home/FeatureShowcaseSection.vue'
 const platforms = [
   { name: 'Unity', description: 'Game Engine', icon: Box },
   { name: 'Unreal Engine', description: 'Game Engine', icon: Gamepad2 },
