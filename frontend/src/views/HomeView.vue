@@ -1,9 +1,100 @@
+<script setup lang="ts"></script>
+
 <template>
-  <section class="page-container">
-    <h1>Generate worlds. Without limits.</h1>
+  <section class="hero">
+    <div class="hero-container">
+      <h1>
+        Generate worlds.
+        <span>Without limits.</span>
+      </h1>
 
-    <p>Procedural world generation software for game developers.</p>
+      <p>Procedural world generation software for game developers.</p>
 
-    <RouterLink to="/product"> Explore WorldGen </RouterLink>
+      <RouterLink to="/product" class="explore-button">
+        Explore WorldGen <span aria-hidden="true">→</span>
+      </RouterLink>
+    </div>
   </section>
 </template>
+
+<style scoped>
+.hero {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 480px;
+  display: flex;
+  align-items: center;
+}
+
+.hero-container {
+  width: 90%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 4rem 0;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.5rem;
+}
+
+.hero h1 span {
+  display: block;
+  color: var(--color-accent);
+}
+
+.hero p {
+  font-size: 1.2rem;
+  color: var(--color-text-muted);
+  margin-bottom: 2rem;
+}
+
+.explore-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+
+  padding: 0.9rem 1.5rem;
+  background-color: var(--color-accent);
+  color: var(--color-background);
+
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.explore-button:hover {
+  text-decoration: underline;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+
+  width: 1200px;
+  height: 650px;
+
+  left: 62%;
+  top: 50%;
+
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0px,
+    transparent 36px,
+    var(--color-accent) 37px,
+    var(--color-accent) 39px,
+    transparent 40px
+  );
+
+  mask-image: radial-gradient(ellipse closest-side at center, black 10%, transparent 80%);
+
+  transform: translate(-50%, -50%) rotate(-25deg);
+
+  opacity: 0.65;
+  z-index: -1;
+  pointer-events: none;
+}
+</style>
