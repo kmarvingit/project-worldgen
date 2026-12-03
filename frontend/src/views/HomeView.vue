@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Layers, SlidersHorizontal, Zap, Check } from '@lucide/vue'
+import { Layers, SlidersHorizontal, Zap, Shuffle } from '@lucide/vue'
 import TerrainPreview from '@/components/TerrainPreview.vue'
 </script>
 
@@ -55,23 +55,20 @@ import TerrainPreview from '@/components/TerrainPreview.vue'
   </section>
 
   <section class="showcase">
-    <div class="showcase-image">
-      <TerrainPreview />
+    <div class="showcase-heading">
+      <p class="showcase-eyebrow">Interactive Product Demo</p>
+      <h2>From Noise to Worlds.</h2>
+      <p>Experiment with procedural generation and create your own unique landscape.</p>
     </div>
 
-    <div class="showcase-content">
-      <h2>From Noise to Worlds</h2>
+    <TerrainPreview />
 
-      <p>
-        Turn simple parameters into rich, playable landscapes — from rolling hills to massive
-        mountain ranges.
-      </p>
-
-      <ul>
-        <li><Check size="1.25rem" aria-hidden="true" />Terrain, biomes, and climate</li>
-        <li><Check size="1.25rem" aria-hidden="true" />Erosion and realistic detail</li>
-        <li><Check size="1.25rem" aria-hidden="true" />Deterministic and seed-based</li>
-      </ul>
+    <div class="showcase-benefits">
+      <div><Layers :size="22" aria-hidden="true" /><span>Multiple algorithms</span></div>
+      <div><Shuffle :size="22" aria-hidden="true" /><span>Seed-based generation</span></div>
+      <div>
+        <SlidersHorizontal :size="22" aria-hidden="true" /><span>Real-time customization</span>
+      </div>
     </div>
   </section>
 </template>
@@ -158,6 +155,7 @@ import TerrainPreview from '@/components/TerrainPreview.vue'
 }
 
 .features {
+  width: var(--container-width);
   max-width: var(--max-width);
   margin: 0 auto;
 
@@ -165,7 +163,6 @@ import TerrainPreview from '@/components/TerrainPreview.vue'
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
 }
-
 .feature {
   position: relative;
   display: flex;
@@ -220,30 +217,54 @@ import TerrainPreview from '@/components/TerrainPreview.vue'
   width: var(--container-width);
   max-width: var(--max-width);
   margin: 0 auto;
-
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 3rem;
-  align-items: center;
-
-  padding: 3rem 0;
-}
-
-.showcase-content ul {
-  list-style: none;
-  padding: 0;
-  margin: 1.5rem 0 0;
-}
-
-.showcase-content li {
+  padding: 4rem 0;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  flex-direction: column;
+  gap: 2rem;
 }
 
-.showcase-content li svg {
+.showcase-heading {
+  text-align: center;
+}
+
+.showcase-heading h2 {
+  margin: 0.5rem 0;
+}
+
+.showcase-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.showcase-heading .showcase-eyebrow {
   color: var(--color-accent);
-  flex-shrink: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.showcase-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.showcase-benefits > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.showcase-benefits svg {
+  color: var(--color-accent);
+}
+
+@media (max-width: 600px) {
+  .showcase-benefits {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
