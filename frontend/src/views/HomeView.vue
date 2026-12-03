@@ -1,7 +1,6 @@
-<script setup lang="ts"></script>
-
 <script setup lang="ts">
 import { Layers, SlidersHorizontal, Zap, Check } from '@lucide/vue'
+import TerrainPreview from '@/components/TerrainPreview.vue'
 </script>
 
 <template>
@@ -57,7 +56,7 @@ import { Layers, SlidersHorizontal, Zap, Check } from '@lucide/vue'
 
   <section class="showcase">
     <div class="showcase-image">
-      <!-- Image -->
+      <TerrainPreview />
     </div>
 
     <div class="showcase-content">

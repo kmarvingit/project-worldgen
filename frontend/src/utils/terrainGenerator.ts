@@ -1,5 +1,12 @@
-export function generateHeightMap(width: number, height: number, seed: number): number[][] {
-  const gridSize = 4
+export function generateHeightMap(
+  width: number,
+  height: number,
+  seed: number,
+  gridSize: number = 4,
+): number[][] {
+  if (!Number.isInteger(gridSize) || gridSize <= 0) {
+    throw new Error('Grid size must be a positive integer')
+  }
 
   // Calculate noise grid dimensions
   const noiseWidth = Math.ceil((width - 1) / gridSize) + 1
