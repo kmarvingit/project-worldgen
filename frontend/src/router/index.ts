@@ -73,6 +73,11 @@ const router = createRouter({
       name: 'copyright',
       component: () => import('@/views/CopyrightView.vue'),
     },
+    {
+      path: '/about-us',
+      name: 'about-us',
+      component: () => import('@/views/AboutView.vue'),
+    },
   ],
 })
 

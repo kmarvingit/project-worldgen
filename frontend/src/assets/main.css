@@ -52,6 +52,8 @@
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
   --font-size-3xl: 3rem;
+
+  --font-brand: 'Montserrat', Arial, sans-serif;
 }
 
 * {
