@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { Menu, X, ShoppingCart } from '@lucide/vue'
+import { Menu, X, ShoppingCart, Sun, Moon } from '@lucide/vue'
 import { useCartStore } from '@/stores/cartStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 const emit = defineEmits<{
   'toggle-theme': []
@@ -28,6 +29,8 @@ function closeMenuWithEscape() {
 }
 
 const isScrolled = ref(false)
+
+const settingsStore = useSettingsStore()
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 0
@@ -127,10 +130,13 @@ watch(() => route.fullPath, closeMenu)
           <button
             type="button"
             class="theme-button"
-            aria-label="Toggle color theme"
+            :aria-label="
+              settingsStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            "
             @click="emit('toggle-theme')"
           >
-            ☀
+            <Sun v-if="settingsStore.theme === 'dark'" :size="22" />
+            <Moon v-else :size="22" />
           </button>
         </div>
       </div>
@@ -231,14 +237,14 @@ nav .cart-button {
   gap: 0.3rem;
   padding: 0.6rem 1.25rem;
   background: var(--color-accent);
-  color: #101c19;
+  color: var(--color-on-accent);
   border-radius: 0.5rem;
   font-weight: 600;
 }
 
 nav .cart-button:hover,
 nav .cart-button.router-link-exact-active {
-  color: #101c19;
+  color: var(--color-on-accent);
   text-decoration: underline;
 }
 

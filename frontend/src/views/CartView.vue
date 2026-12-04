@@ -128,7 +128,7 @@ const cartStore = useCartStore()
   justify-content: center;
   gap: 0.75rem;
   background: var(--color-accent);
-  color: #101c19;
+  color: var(--color-on-accent);
   padding: 0.9rem 1.5rem;
   border-radius: 0.5rem;
   text-decoration: none;

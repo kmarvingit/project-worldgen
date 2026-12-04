@@ -14,6 +14,23 @@
 --color-accent: #55d6a0;
 */
 
+:root[data-theme='light'] {
+  --color-background: #e5e6dc;
+  --color-surface: #dce5da;
+  --color-canvas: #c7d4c5;
+  --color-input: #edf0e7;
+
+  --color-text: #202b25;
+  --color-text-muted: #506257;
+  --color-border: #a7b6a5;
+
+  --color-accent: #24684e;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #cdded1;
+
+  color-scheme: light;
+}
+
 :root {
   --color-background: #101c19;
   --color-surface: #0b1512;
