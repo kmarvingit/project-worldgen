@@ -237,14 +237,14 @@ nav .cart-button {
   gap: 0.3rem;
   padding: 0.6rem 1.25rem;
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-background);
   border-radius: 0.5rem;
   font-weight: 600;
 }
 
 nav .cart-button:hover,
 nav .cart-button.router-link-exact-active {
-  color: var(--color-on-accent);
+  color: var(--color-background);
   text-decoration: underline;
 }
 

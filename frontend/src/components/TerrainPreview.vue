@@ -2,6 +2,13 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { Layers, Shuffle, SlidersHorizontal } from '@lucide/vue'
 import { generateHeightMap, generateRecursiveHeightMap } from '@/utils/terrainGenerator'
+import {
+  calculateTerrainStatistics,
+  formatRelativeElevation,
+  getCellHeight,
+  getTerrainColor,
+  getTerrainType,
+} from '@/utils/terrainStatistics'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 
@@ -63,18 +70,6 @@ function generateWorld() {
   if (validSeed.value) seed.value = Number(seedInput.value)
 }
 
-// Assign a color to a height value
-function getTerrainColor(height: number): string {
-  if (height < waterLevel.value * 0.7) return '#23536c'
-  if (height < waterLevel.value) return '#397f9c'
-  if (height < waterLevel.value + 0.05) return '#c5b681'
-  if (height < 0.6) return '#699b59'
-  if (height < 0.75) return '#3e754b'
-  if (height < 0.86) return '#89958e'
-
-  return '#e7eee8'
-}
-
 // Select rendering mode
 function drawTerrain() {
   if (viewMode.value === '2d') {
@@ -94,16 +89,16 @@ function drawTopDown() {
 
   if (!ctx) return
 
-  const cellWidth = element.width / mapWidth
-  const cellHeight = element.height / mapHeight
+  const cellWidth = element.width / (mapWidth - 1)
+  const cellHeight = element.height / (mapHeight - 1)
 
   ctx.clearRect(0, 0, element.width, element.height)
 
-  for (let y = 0; y < mapHeight; y++) {
-    for (let x = 0; x < mapWidth; x++) {
-      const height = heightMap.value[y]![x]!
+  for (let y = 0; y < mapHeight - 1; y++) {
+    for (let x = 0; x < mapWidth - 1; x++) {
+      const height = getCellHeight(heightMap.value, x, y)
 
-      ctx.fillStyle = getTerrainColor(height)
+      ctx.fillStyle = getTerrainColor(height, waterLevel.value)
 
       ctx.fillRect(x * cellWidth, y * cellHeight, cellWidth, cellHeight)
     }
@@ -155,7 +150,7 @@ function drawIsometric() {
       const p4 = project(x, y + 1, Math.max(c, waterLevel.value))
 
       // Determine the color of the polygon
-      const averageHeight = (a + b + c + d) / 4
+      const averageHeight = getCellHeight(map, x, y)
 
       // Create polygon
       ctx.beginPath()
@@ -168,7 +163,7 @@ function drawIsometric() {
       ctx.closePath()
 
       // Fill polygon
-      ctx.fillStyle = getTerrainColor(averageHeight)
+      ctx.fillStyle = getTerrainColor(averageHeight, waterLevel.value)
       ctx.fill()
 
       // Draw polygon edges
@@ -179,15 +174,40 @@ function drawIsometric() {
   }
 }
 
-const terrainLegend = [
-  { name: 'Deep water', color: '#23536c' },
-  { name: 'Water', color: '#397f9c' },
-  { name: 'Sand', color: '#c5b681' },
-  { name: 'Grassland', color: '#699b59' },
-  { name: 'Forest', color: '#3e754b' },
-  { name: 'Mountains', color: '#89958e' },
-  { name: 'Snow', color: '#e7eee8' },
-]
+// Keep the textual alternative synchronized with the rendered terrain.
+const statistics = computed(() => calculateTerrainStatistics(heightMap.value, waterLevel.value))
+const terrainSummary = computed(
+  () =>
+    `Seed ${seed.value}. ${statistics.value.waterCoverage.toFixed(1)}% water coverage. ` +
+    `Elevation ranges from ${formatRelativeElevation(statistics.value.minElevation, waterLevel.value)} to ` +
+    `${formatRelativeElevation(statistics.value.maxElevation, waterLevel.value)} relative terrain units, with water level at zero. Full statistics and spatial details follow.`,
+)
+
+// Announce updates after the user stops changing a slider.
+const statusMessage = ref('')
+watch([heightMap, waterLevel], (_, __, onCleanup) => {
+  const timer = setTimeout(() => {
+    statusMessage.value =
+      `Terrain updated. Seed ${seed.value}. ` +
+      `${statistics.value.waterCoverage.toFixed(1)}% water coverage.`
+  }, 400)
+  onCleanup(() => clearTimeout(timer))
+})
+
+// Optional cell inspection provides spatial information without relying on color.
+const selectedRow = ref(1)
+const selectedColumn = ref(1)
+const selectedCell = computed(() => {
+  const x = selectedColumn.value - 1
+  const y = selectedRow.value - 1
+  const map = heightMap.value
+  const elevation = getCellHeight(map, x, y)
+  return {
+    type: getTerrainType(elevation, waterLevel.value),
+    elevation,
+    corners: [map[y]![x]!, map[y]![x + 1]!, map[y + 1]![x]!, map[y + 1]![x + 1]!],
+  }
+})
 
 function resetParameters() {
   seed.value = 42
@@ -206,7 +226,7 @@ function resetParameters() {
   <div class="terrain-preview">
     <div class="preview-header">
       <h3><Layers :size="20" aria-hidden="true" /> Terrain Playground</h3>
-      <div class="view-switch">
+      <div class="view-switch" role="group" aria-label="Terrain view">
         <button
           type="button"
           :class="{ active: viewMode === '2d' }"
@@ -234,12 +254,29 @@ function resetParameters() {
             :class="{ 'top-down': viewMode === '2d' }"
             :width="viewMode === '2d' ? 528 : 640"
             :height="viewMode === '2d' ? 528 : 420"
-            aria-label="Procedurally generated terrain preview"
+            role="img"
+            :aria-label="`${viewMode === '2d' ? 'Top-down' : 'Isometric'} terrain preview`"
+            aria-describedby="terrain-summary"
           ></canvas>
         </div>
+        <p id="terrain-summary" class="sr-only">{{ terrainSummary }}</p>
         <div class="preview-meta">
           <span>{{ mapWidth }} × {{ mapHeight }} vertices</span>
           <span class="active-seed">SEED {{ seed }}</span>
+        </div>
+        <div class="preview-legend">
+          <p class="sr-only">Terrain distribution by map cell.</p>
+          <ul class="terrain-legend" role="list" aria-label="Terrain distribution">
+            <li v-for="item in statistics.distribution" :key="item.name">
+              <span
+                class="legend-dot"
+                :style="{ backgroundColor: item.color }"
+                aria-hidden="true"
+              ></span>
+              <span>{{ item.name }}</span>
+              <strong>{{ item.percentage.toFixed(1) }}%</strong>
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -278,16 +315,17 @@ function resetParameters() {
 
         <div v-if="algorithm === 'value'" class="control-group">
           <label for="grid-size"
-            >Grid Size <span>{{ gridSize }}</span></label
+            >Grid Size <span aria-hidden="true">{{ gridSize }}</span></label
           >
           <input id="grid-size" type="range" min="2" max="16" step="1" v-model.number="gridSize" />
         </div>
         <div v-else class="control-group">
           <label for="roughness"
-            >Roughness <span>{{ Math.round(roughness * 100) }}%</span></label
+            >Roughness <span aria-hidden="true">{{ Math.round(roughness * 100) }}%</span></label
           >
           <input
             id="roughness"
+            :aria-valuetext="`${Math.round(roughness * 100)} percent`"
             type="range"
             min="0"
             max="1"
@@ -298,10 +336,11 @@ function resetParameters() {
 
         <div class="control-group">
           <label for="water-level"
-            >Water Level <span>{{ Math.round(waterLevel * 100) }}%</span></label
+            >Water Level <span aria-hidden="true">{{ Math.round(waterLevel * 100) }}%</span></label
           >
           <input
             id="water-level"
+            :aria-valuetext="`${Math.round(waterLevel * 100)} percent`"
             type="range"
             min="0.1"
             max="0.5"
@@ -312,7 +351,7 @@ function resetParameters() {
 
         <div v-if="viewMode === 'isometric'" class="control-group">
           <label for="height-scale"
-            >Height Scale <span>{{ heightScale }}</span></label
+            >Height Scale <span aria-hidden="true">{{ heightScale }}</span></label
           >
           <input
             id="height-scale"
@@ -340,12 +379,77 @@ function resetParameters() {
       </div>
     </div>
 
-    <ul class="terrain-legend">
-      <li v-for="item in terrainLegend" :key="item.name">
-        <span class="legend-dot" :style="{ backgroundColor: item.color }"></span>
-        {{ item.name }}
-      </li>
-    </ul>
+    <section class="terrain-statistics" aria-labelledby="terrain-statistics-heading">
+      <h4 id="terrain-statistics-heading">Terrain Statistics</h4>
+      <dl class="elevation-grid">
+        <div>
+          <dt>Lowest point</dt>
+          <dd>{{ formatRelativeElevation(statistics.minElevation, waterLevel) }}</dd>
+        </div>
+        <div>
+          <dt>Average elevation</dt>
+          <dd>{{ formatRelativeElevation(statistics.avgElevation, waterLevel) }}</dd>
+        </div>
+        <div>
+          <dt>Highest point</dt>
+          <dd>{{ formatRelativeElevation(statistics.maxElevation, waterLevel) }}</dd>
+        </div>
+      </dl>
+      <p class="statistics-note">
+        Relative terrain units (not metres). Water level = 0. Negative values are below water level;
+        positive values are above it.
+      </p>
+      <p class="statistics-note">
+        Elevation is calculated from {{ mapWidth * mapHeight }} vertices. Terrain distribution is
+        based on {{ statistics.cellCount }} cells; percentages are rounded.
+      </p>
+      <details class="terrain-details">
+        <summary>Detailed terrain description</summary>
+        <p class="statistics-note">
+          Regions use the top-down map orientation: north is the top edge.
+        </p>
+        <ul class="region-list">
+          <li v-for="region in statistics.regions" :key="region.name">
+            <strong>{{ region.name }}:</strong> {{ region.waterCoverage.toFixed(1) }}% water,
+            {{ region.mountainCoverage.toFixed(1) }}% mountains or snow, average elevation
+            {{ formatRelativeElevation(region.avgElevation, waterLevel) }} units.
+          </li>
+        </ul>
+        <h5>Inspect a terrain cell</h5>
+        <p class="statistics-note">
+          Rows run north to south, columns west to east. Select a cell to read its type and four
+          corner heights relative to water level.
+        </p>
+        <div class="cell-controls">
+          <div class="control-group">
+            <label for="terrain-row">Row</label>
+            <select id="terrain-row" v-model.number="selectedRow">
+              <option v-for="row in mapHeight - 1" :key="row" :value="row">{{ row }}</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="terrain-column">Column</label>
+            <select id="terrain-column" v-model.number="selectedColumn">
+              <option v-for="column in mapWidth - 1" :key="column" :value="column">
+                {{ column }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <p aria-live="polite" aria-atomic="true">
+          Terrain: {{ selectedCell.type }}. Average elevation:
+          {{ formatRelativeElevation(selectedCell.elevation, waterLevel) }}.
+        </p>
+        <p class="statistics-note">
+          Corner heights: northwest
+          {{ formatRelativeElevation(selectedCell.corners[0]!, waterLevel) }}, northeast
+          {{ formatRelativeElevation(selectedCell.corners[1]!, waterLevel) }}, southwest
+          {{ formatRelativeElevation(selectedCell.corners[2]!, waterLevel) }}, southeast
+          {{ formatRelativeElevation(selectedCell.corners[3]!, waterLevel) }}.
+        </p>
+      </details>
+      <p class="sr-only" role="status">{{ statusMessage }}</p>
+    </section>
   </div>
 </template>
 
@@ -354,7 +458,7 @@ function resetParameters() {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  width: 100% !important;
+  width: 100%;
   max-width: var(--max-width);
   overflow: hidden;
 }
@@ -557,37 +661,117 @@ button:not(:disabled):hover {
   filter: brightness(1.1);
 }
 
+.terrain-statistics {
+  border-top: 1px solid var(--color-border);
+  padding: 1.25rem 1.5rem;
+  color: var(--color-text);
+  min-width: 0;
+}
+.terrain-statistics h4,
+.terrain-statistics h5 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+.statistics-note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0.75rem 0;
+}
+.elevation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.elevation-grid div {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  min-width: 0;
+}
+.elevation-grid dt {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.elevation-grid dd {
+  color: var(--color-accent);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+.preview-legend {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+  margin-top: 1rem;
+}
 .terrain-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  align-items: center;
+  gap: 0.5rem 1rem;
   list-style: none;
   margin: 0;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text);
 }
-
 .terrain-legend li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
 }
-
+.terrain-legend strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .legend-dot {
   width: 0.65rem;
   height: 0.65rem;
   border-radius: 50%;
   flex-shrink: 0;
 }
-
-.hero-container,
-.features,
-.showcase {
-  width: var(--container-width);
-  max-width: var(--max-width);
-  margin: 0 auto;
+.terrain-details {
+  border-top: 1px solid var(--color-border);
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+}
+.terrain-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.4rem 0;
+}
+.terrain-details summary:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.region-list {
+  padding-inline-start: 1.25rem;
+  font-size: 0.875rem;
+}
+.region-list li {
+  margin-bottom: 0.4rem;
+}
+.cell-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.75rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 950px) {

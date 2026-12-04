@@ -77,6 +77,10 @@ const cartStore = useCartStore()
 </template>
 
 <style scoped>
+.cart-button {
+  color: var(--color-background);
+}
+
 .cart-page {
   width: var(--container-width, 90%);
   max-width: var(--max-width, 1600px);
@@ -128,7 +132,7 @@ const cartStore = useCartStore()
   justify-content: center;
   gap: 0.75rem;
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-background);
   padding: 0.9rem 1.5rem;
   border-radius: 0.5rem;
   text-decoration: none;
