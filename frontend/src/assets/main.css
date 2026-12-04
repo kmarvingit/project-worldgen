@@ -1,3 +1,19 @@
+/*
+  --color-background: #101c19;
+  --color-surface: #0b1512;
+  --color-accent: #55d6a0;
+  --color-text: #eef7f2;
+  --color-text-muted: #b9cdc3;
+  --color-border: #344c43;
+
+  --color-background: #121619;
+--color-surface: #191e22;
+--color-border: #30383f;
+--color-text: #eef2f5;
+--color-text-muted: #abb5bd;
+--color-accent: #55d6a0;
+*/
+
 :root {
   --color-background: #101c19;
   --color-surface: #0b1512;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { Menu, X, ShoppingCart } from '@lucide/vue'
 import { useCartStore } from '@/stores/cartStore'
@@ -27,11 +27,30 @@ function closeMenuWithEscape() {
   }
 }
 
+const isScrolled = ref(false)
+
+function handleScroll() {
+  isScrolled.value = window.scrollY > 0
+}
+
+onMounted(() => {
+  handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
 watch(() => route.fullPath, closeMenu)
 </script>
 
 <template>
-  <header class="app-header" @keydown.esc="closeMenuWithEscape">
+  <header
+    class="app-header"
+    :class="{ scrolled: isScrolled, 'menu-open': menuOpen }"
+    @keydown.esc="closeMenuWithEscape"
+  >
     <div class="header-container">
       <RouterLink to="/" class="brand" @click="closeMenu">
         <svg
@@ -121,9 +140,20 @@ watch(() => route.fullPath, closeMenu)
 
 <style scoped>
 .app-header {
-  position: relative;
-  z-index: 20;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: transparent;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.app-header.scrolled {
   background: var(--color-background);
+  background: color-mix(in srgb, var(--color-background) 95%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .header-container {
@@ -283,6 +313,10 @@ nav .cart-button.router-link-exact-active {
 
 /* Mobile navigation: use the same links and controls as on desktop. */
 @media (max-width: 1100px) {
+  .app-header.menu-open {
+    background: var(--color-background);
+  }
+
   .header-container {
     width: 92%;
     gap: 0.75rem;
