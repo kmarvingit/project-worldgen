@@ -13,6 +13,7 @@ import {
 } from '@lucide/vue'
 import TerrainPreview from '@/components/TerrainPreview.vue'
 import PurchaseSection from '@/components/home/PurchaseSection.vue'
+
 const platforms = [
   { name: 'Unity', description: 'Game Engine', icon: Box },
   { name: 'Unreal Engine', description: 'Game Engine', icon: Gamepad2 },
@@ -566,5 +567,27 @@ const workflowSteps = [
 
 .showcase-benefits {
   font-size: var(--font-size-base);
+}
+
+.landscape-figure {
+  margin: 0;
+}
+
+.landscape-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.landscape-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.landscape-figure a {
+  color: var(--color-accent);
+  text-decoration: underline;
 }
 </style>
