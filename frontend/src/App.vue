@@ -1,26 +1,23 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import { useSettingsStore } from '@/stores/settingsStore'
 
-const fontSize = ref(100)
-
-function increaseFontSize() {
-  fontSize.value = Math.min(200, fontSize.value + 25)
-}
-
-function decreaseFontSize() {
-  fontSize.value = Math.max(100, fontSize.value - 25)
-}
-
-function resetFontSize() {
-  fontSize.value = 100
-}
+const settingsStore = useSettingsStore()
 
 watch(
-  fontSize,
-  (value) => {
-    document.documentElement.style.fontSize = `${value}%`
+  () => settingsStore.theme,
+  (theme) => {
+    document.documentElement.dataset.theme = theme
+  },
+  { immediate: true },
+)
+
+watch(
+  () => settingsStore.fontSize,
+  (fontSize) => {
+    document.documentElement.style.fontSize = `${fontSize}%`
   },
   { immediate: true },
 )
@@ -28,17 +25,14 @@ watch(
 
 <template>
   <div class="app-layout">
-    <a class="skip-link" href="#main-content"> Skip to main content </a>
-
     <AppHeader
-      @increase-font-size="increaseFontSize"
-      @decrease-font-size="decreaseFontSize"
-      @reset-font-size="resetFontSize"
+      @toggle-theme="settingsStore.toggleTheme"
+      @increase-font-size="settingsStore.increaseFontSize"
+      @decrease-font-size="settingsStore.decreaseFontSize"
+      @reset-font-size="settingsStore.resetFontSize"
     />
 
-    <main id="main-content" tabindex="-1">
-      <RouterView />
-    </main>
+    <RouterView />
 
     <AppFooter />
   </div>
