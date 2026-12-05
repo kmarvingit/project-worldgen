@@ -4,12 +4,10 @@ import { useRoute } from 'vue-router'
 import { Menu, X, ShoppingCart, Sun, Moon } from '@lucide/vue'
 import { useCartStore } from '@/stores/cartStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import logo from '@/assets/images/brand/logo.png'
 
 const emit = defineEmits<{
   'toggle-theme': []
-  'increase-font-size': []
-  'decrease-font-size': []
-  'reset-font-size': []
 }>()
 
 const route = useRoute()
@@ -55,23 +53,12 @@ watch(() => route.fullPath, closeMenu)
     @keydown.esc="closeMenuWithEscape"
   >
     <div class="header-container">
-      <RouterLink to="/" class="brand" @click="closeMenu">
-        <svg
-          class="brand-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 2 22 7 12 12 2 7Z" />
-          <path d="m2 12 10 5 10-5" />
-          <path d="m2 17 10 5 10-5" />
-        </svg>
-        <span>Project <span class="accent">WorldGen</span></span>
-      </RouterLink>
-
+      <div>
+        <RouterLink aria-label="Project WorldGen – Home" to="/" class="brand" @click="closeMenu">
+          <img :src="logo" alt="Project WorldGen logo" class="brand-icon" />
+          <span class="brand-name">Project <span class="accent">WorldGen</span></span>
+        </RouterLink>
+      </div>
       <div class="mobile-actions">
         <RouterLink
           to="/cart"
@@ -84,6 +71,7 @@ watch(() => route.fullPath, closeMenu)
         </RouterLink>
 
         <button
+          :title="menuOpen ? 'Close navigation' : 'Open navigation'"
           ref="menuButton"
           type="button"
           class="menu-toggle"
@@ -100,6 +88,7 @@ watch(() => route.fullPath, closeMenu)
       <div id="header-navigation" class="header-navigation" :class="{ 'is-open': menuOpen }">
         <nav aria-label="Main navigation">
           <RouterLink to="/" @click="closeMenu">Home</RouterLink>
+          <RouterLink to="/about-us" @click="closeMenu">About us</RouterLink>
           <RouterLink to="/product" @click="closeMenu">Product</RouterLink>
           <RouterLink to="/contact" @click="closeMenu">Contact</RouterLink>
           <RouterLink to="/cart" class="cart-button" @click="closeMenu">
@@ -108,35 +97,17 @@ watch(() => route.fullPath, closeMenu)
         </nav>
 
         <div class="header-controls">
-          <div class="font-size-controls" role="group" aria-label="Font size">
-            <button
-              type="button"
-              aria-label="Decrease font size"
-              @click="emit('decrease-font-size')"
-            >
-              A−
-            </button>
-            <button type="button" aria-label="Reset font size" @click="emit('reset-font-size')">
-              A
-            </button>
-            <button
-              type="button"
-              aria-label="Increase font size"
-              @click="emit('increase-font-size')"
-            >
-              A+
-            </button>
-          </div>
           <button
             type="button"
+            :title="settingsStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
             class="theme-button"
             :aria-label="
               settingsStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
             "
             @click="emit('toggle-theme')"
           >
-            <Sun v-if="settingsStore.theme === 'dark'" :size="22" />
-            <Moon v-else :size="22" />
+            <Sun aria-hidden="true" v-if="settingsStore.theme === 'dark'" :size="22" />
+            <Moon aria-hidden="true" v-else :size="22" />
           </button>
         </div>
       </div>
@@ -237,14 +208,14 @@ nav .cart-button {
   gap: 0.3rem;
   padding: 0.6rem 1.25rem;
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-background);
   border-radius: 0.5rem;
   font-weight: 600;
 }
 
 nav .cart-button:hover,
 nav .cart-button.router-link-exact-active {
-  color: var(--color-on-accent);
+  color: var(--color-background);
   text-decoration: underline;
 }
 
@@ -345,7 +316,7 @@ nav .cart-button.router-link-exact-active {
   .mobile-cart {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #101c19;
+    color: var(--color-background);
     font-weight: 600;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -408,9 +379,6 @@ nav .cart-button.router-link-exact-active {
     justify-content: space-between;
   }
 }
-<<<<<<< Updated upstream
-=======
-
 .brand {
   gap: 0.5rem;
   font-family: var(--font-brand, sans-serif);
@@ -465,5 +433,4 @@ nav .cart-button.router-link-exact-active {
     display: none;
   }
 }
->>>>>>> Stashed changes
 </style>

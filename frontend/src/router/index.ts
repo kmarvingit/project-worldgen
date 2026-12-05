@@ -68,6 +68,21 @@ const router = createRouter({
       name: 'contact',
       component: () => import('@/views/ContactView.vue'),
     },
+    {
+      path: '/copyright',
+      name: 'copyright',
+      component: () => import('@/views/CopyrightView.vue'),
+    },
+    {
+      path: '/about-us',
+      name: 'about-us',
+      component: () => import('@/views/AboutView.vue'),
+    },
+    {
+      path: '/order-review',
+      name: 'order-review',
+      component: () => import('@/views/OrderReviewView.vue'),
+    },
   ],
 })
 

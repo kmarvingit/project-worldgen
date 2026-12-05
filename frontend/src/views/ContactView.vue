@@ -40,15 +40,29 @@ const emailValid = computed(() => {
   return emailRegex.test(contact.email)
 })
 
-const formValid = computed(() => {
-  return (
-    contact.firstName.trim().length > 0 &&
-    contact.lastName.trim().length > 0 &&
-    emailValid.value &&
-    contact.subject !== '' &&
-    contact.message.trim().length >= 10
-  )
+const touched = reactive({
+  firstName: false,
+  lastName: false,
+  email: false,
+  subject: false,
+  message: false,
 })
+const errors = computed(() => ({
+  firstName: !contact.firstName.trim() ? 'Please enter your first name.' : '',
+  lastName: !contact.lastName.trim() ? 'Please enter your last name.' : '',
+  email: !contact.email.trim()
+    ? 'Please enter your email address.'
+    : !emailValid.value
+      ? 'Please enter a valid email address.'
+      : '',
+  subject: !contact.subject ? 'Please select a subject.' : '',
+  message: !contact.message.trim()
+    ? 'Please enter a message.'
+    : contact.message.trim().length < 10
+      ? 'Please enter at least 10 characters.'
+      : '',
+}))
+const formValid = computed(() => Object.values(errors.value).every((error) => !error))
 
 function selectSubject(subject: ContactSubject) {
   contact.subject = subject
@@ -68,6 +82,13 @@ function submitMessage() {
     message: '',
   })
 
+  Object.assign(touched, {
+    firstName: false,
+    lastName: false,
+    email: false,
+    subject: false,
+    message: false,
+  })
   submitted.value = true
 }
 </script>
@@ -77,7 +98,7 @@ function submitMessage() {
     <header class="page-heading">
       <span class="eyebrow">GET IN TOUCH</span>
       <h1>How can we help?</h1>
-      <p>Have questions about WorldGen Studio? We'd love to hear from you.</p>
+      <p>Have questions about Project WorldGen? We'd love to hear from you.</p>
     </header>
 
     <div class="contact-layout">
@@ -88,13 +109,19 @@ function submitMessage() {
           type="button"
           class="contact-card"
           :class="{ selected: contact.subject === topic.value }"
+          :aria-pressed="contact.subject === topic.value"
           @click="selectSubject(topic.value)"
         >
           <span class="contact-card-header">
             <span class="contact-icon">
-              <component :is="topic.icon" :size="28" />
+              <component :is="topic.icon" :size="28" aria-hidden="true" />
             </span>
-            <CircleCheck v-if="contact.subject === topic.value" class="selected-icon" :size="24" />
+            <CircleCheck
+              v-if="contact.subject === topic.value"
+              class="selected-icon"
+              :size="24"
+              aria-hidden="true"
+            />
           </span>
           <span class="contact-card-title">{{ topic.title }}</span>
           <span class="contact-card-description">{{ topic.description }}</span>
@@ -108,10 +135,14 @@ function submitMessage() {
         </p>
 
         <form
+          novalidate
           @submit.prevent="submitMessage"
           @input="submitted = false"
           @change="submitted = false"
         >
+          <p class="simulation-note">
+            All fields are required. Complete all fields correctly to enable the send button.
+          </p>
           <div class="form-grid">
             <div class="form-field">
               <label for="firstName">First name</label>
@@ -121,7 +152,20 @@ function submitMessage() {
                 type="text"
                 placeholder="John"
                 required
+                @blur="touched.firstName = true"
+                :aria-invalid="touched.firstName && !!errors.firstName"
+                :aria-describedby="
+                  touched.firstName && errors.firstName ? 'firstName-error' : undefined
+                "
               />
+              <p
+                v-if="touched.firstName && errors.firstName"
+                id="firstName-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.firstName }}
+              </p>
             </div>
 
             <div class="form-field">
@@ -132,7 +176,20 @@ function submitMessage() {
                 type="text"
                 placeholder="Doe"
                 required
+                @blur="touched.lastName = true"
+                :aria-invalid="touched.lastName && !!errors.lastName"
+                :aria-describedby="
+                  touched.lastName && errors.lastName ? 'lastName-error' : undefined
+                "
               />
+              <p
+                v-if="touched.lastName && errors.lastName"
+                id="lastName-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.lastName }}
+              </p>
             </div>
 
             <div class="form-field full-width">
@@ -142,27 +199,49 @@ function submitMessage() {
                 v-model.trim="contact.email"
                 type="email"
                 placeholder="john@example.com"
-                :class="{ 'invalid-input': contact.email && !emailValid }"
                 required
+                @blur="touched.email = true"
+                :aria-invalid="touched.email && !!errors.email"
+                :aria-describedby="touched.email && errors.email ? 'email-error' : undefined"
               />
-              <p v-if="contact.email && !emailValid" class="error-message">
-                Please enter a valid email address.
+              <p
+                v-if="touched.email && errors.email"
+                id="email-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.email }}
               </p>
             </div>
 
             <div class="form-field full-width">
               <label for="subject">Subject</label>
-              <select id="subject" v-model="contact.subject" required>
+              <select
+                id="subject"
+                v-model="contact.subject"
+                required
+                @blur="touched.subject = true"
+                :aria-invalid="touched.subject && !!errors.subject"
+                :aria-describedby="touched.subject && errors.subject ? 'subject-error' : undefined"
+              >
                 <option disabled value="">Select a topic</option>
                 <option value="support">Technical support</option>
                 <option value="sales">Sales inquiry</option>
                 <option value="general">General inquiry</option>
                 <option value="feedback">Feedback</option>
               </select>
+              <p
+                v-if="touched.subject && errors.subject"
+                id="subject-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.subject }}
+              </p>
             </div>
 
             <div class="form-field full-width">
-              <label for="message">Message</label>
+              <label for="message">Message (at least 10 characters)</label>
               <textarea
                 id="message"
                 v-model.trim="contact.message"
@@ -170,20 +249,28 @@ function submitMessage() {
                 rows="6"
                 minlength="10"
                 required
+                @blur="touched.message = true"
+                :aria-invalid="touched.message && !!errors.message"
+                :aria-describedby="touched.message && errors.message ? 'message-error' : undefined"
               ></textarea>
-              <p v-if="contact.message && contact.message.trim().length < 10" class="error-message">
-                Please enter at least 10 characters.
+              <p
+                v-if="touched.message && errors.message"
+                id="message-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.message }}
               </p>
             </div>
           </div>
 
           <button type="submit" class="submit-button" :disabled="!formValid">
-            <Send :size="20" />
+            <Send :size="20" aria-hidden="true" />
             Send demo message
           </button>
 
-          <div v-if="submitted" class="success-message">
-            <CircleCheck :size="24" />
+          <div v-if="submitted" class="success-message" role="status">
+            <CircleCheck :size="24" aria-hidden="true" />
             <div>
               <strong>Simulation completed</strong>
               <p>Your demo message has been processed locally. No message was sent.</p>
@@ -367,12 +454,12 @@ function submitMessage() {
   outline-offset: 2px;
 }
 
-.form-field input.invalid-input {
-  border-color: #ef7777;
+.form-field [aria-invalid='true'] {
+  border-color: var(--color-error, #ef7777);
 }
 
-.form-field input.invalid-input:focus {
-  outline-color: #ef7777;
+.form-field [aria-invalid='true']:focus {
+  outline-color: var(--color-error, #ef7777);
 }
 
 .contact-form .submit-button {
@@ -402,7 +489,7 @@ function submitMessage() {
 }
 
 .error-message {
-  color: #ef7777;
+  color: var(--color-error, #ef7777);
   font-size: 0.875rem;
   margin: 0;
 }

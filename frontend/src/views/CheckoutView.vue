@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useCartStore } from '@/stores/cartStore'
 import { useCheckoutStore } from '@/stores/checkoutStore'
-import { useOrderStore } from '@/stores/orderStore'
 import { formatPrice } from '@/utils/formatPrice'
 import CheckoutSteps from '@/components/checkout/CheckoutSteps.vue'
 import type { Country } from '@/types/country'
@@ -46,7 +45,6 @@ onMounted(loadCountries)
 const router = useRouter()
 const cartStore = useCartStore()
 const checkoutStore = useCheckoutStore()
-const orderStore = useOrderStore()
 
 const emailRegex =
   /^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
@@ -57,49 +55,55 @@ const countryValid = computed(() =>
   countries.value.some((country) => country.name === checkoutStore.customer.country),
 )
 
-const companyValid = computed(
-  () =>
-    checkoutStore.customer.customerType !== 'business' ||
-    checkoutStore.customer.companyName.trim().length > 0,
-)
+const touched = reactive({
+  companyName: false,
+  firstName: false,
+  lastName: false,
+  email: false,
+  street: false,
+  postalCode: false,
+  city: false,
+  country: false,
+})
+
+type Field = keyof typeof touched
+
+const errors = computed(() => ({
+  companyName:
+    checkoutStore.customer.customerType === 'business' && !checkoutStore.customer.companyName.trim()
+      ? 'Please enter your company name.'
+      : '',
+  firstName: !checkoutStore.customer.firstName.trim() ? 'Please enter your first name.' : '',
+  lastName: !checkoutStore.customer.lastName.trim() ? 'Please enter your last name.' : '',
+  email: !checkoutStore.customer.email.trim()
+    ? 'Please enter your email address.'
+    : !emailValid.value
+      ? 'Please enter a valid email address, e.g. john@example.com.'
+      : '',
+  street: !checkoutStore.customer.street.trim() ? 'Please enter your street and house number.' : '',
+  postalCode: !checkoutStore.customer.postalCode.trim() ? 'Please enter your postal code.' : '',
+  city: !checkoutStore.customer.city.trim() ? 'Please enter your city.' : '',
+  country: !countryValid.value ? 'Please select your country.' : '',
+}))
+
+function showError(field: Field) {
+  return (
+    touched[field] &&
+    !!errors.value[field] &&
+    (field !== 'country' || (!loadingCountries.value && !countryError.value))
+  )
+}
+
+const formValid = computed(() => Object.values(errors.value).every((error) => !error))
 
 const canSubmit = computed(
   () =>
-    !loadingCountries.value &&
-    !countryError.value &&
-    countryValid.value &&
-    emailValid.value &&
-    companyValid.value &&
-    cartStore.items.length > 0,
+    !loadingCountries.value && !countryError.value && formValid.value && cartStore.items.length > 0,
 )
 
-async function submitOrder() {
-  if (!canSubmit.value) {
-    return
-  }
-
-  const order = orderStore.createOrder(cartStore.items)
-
-  if (!order) {
-    return
-  }
-
-  cartStore.clearCart()
-
-  Object.assign(checkoutStore.customer, {
-    customerType: 'private',
-    companyName: '',
-    vatId: '',
-    firstName: '',
-    lastName: '',
-    email: '',
-    street: '',
-    postalCode: '',
-    city: '',
-    country: '',
-  })
-
-  await router.push('/order-confirmation')
+async function reviewOrder() {
+  if (!canSubmit.value) return
+  await router.push('/order-review')
 }
 </script>
 
@@ -117,25 +121,29 @@ async function submitOrder() {
 
     <!-- Empty shopping cart -->
     <div v-if="cartStore.items.length === 0" class="empty-cart">
-      <ShoppingCart :size="48" />
+      <ShoppingCart aria-hidden="true" :size="48" />
 
       <h2>Your cart is empty</h2>
 
       <RouterLink to="/product" class="primary-button">
-        Explore WorldGen Studio
-        <ArrowRight :size="20" />
+        Explore Project WorldGen
+        <ArrowRight aria-hidden="true" :size="20" />
       </RouterLink>
     </div>
 
     <!-- Checkout form -->
-    <form v-else class="checkout-layout" @submit.prevent="submitOrder">
+    <form v-else class="checkout-layout" novalidate @submit.prevent="reviewOrder">
       <div class="checkout-details">
         <!-- Personal information -->
         <section class="checkout-card">
           <div class="section-heading">
-            <UserRound :size="24" />
+            <UserRound aria-hidden="true" :size="24" />
             <h2>Personal information</h2>
           </div>
+
+          <p class="simulation-note required-note">
+            All fields are required unless marked optional.
+          </p>
 
           <div class="customer-type-section">
             <span class="customer-type-label">Customer type</span>
@@ -149,12 +157,13 @@ async function submitOrder() {
                 @click="checkoutStore.customer.customerType = 'private'"
               >
                 <span class="customer-type-icons">
-                  <span class="customer-icon"><UserRound :size="26" /></span>
+                  <span class="customer-icon"><UserRound aria-hidden="true" :size="26" /></span>
                   <CircleCheck
+                    aria-hidden="true"
                     v-if="checkoutStore.customer.customerType === 'private'"
                     :size="22"
                   />
-                  <Circle v-else :size="22" />
+                  <Circle aria-hidden="true" v-else :size="22" />
                 </span>
                 <span class="customer-type-text">
                   <strong>Private customer</strong>
@@ -170,12 +179,13 @@ async function submitOrder() {
                 @click="checkoutStore.customer.customerType = 'business'"
               >
                 <span class="customer-type-icons">
-                  <span class="customer-icon"><Building2 :size="26" /></span>
+                  <span class="customer-icon"><Building2 aria-hidden="true" :size="26" /></span>
                   <CircleCheck
+                    aria-hidden="true"
                     v-if="checkoutStore.customer.customerType === 'business'"
                     :size="22"
                   />
-                  <Circle v-else :size="22" />
+                  <Circle aria-hidden="true" v-else :size="22" />
                 </span>
                 <span class="customer-type-text">
                   <strong>Business customer</strong>
@@ -191,7 +201,7 @@ async function submitOrder() {
               class="company-details full-width"
             >
               <div class="company-heading">
-                <Building2 :size="22" />
+                <Building2 aria-hidden="true" :size="22" />
                 <h3>Company details</h3>
               </div>
 
@@ -203,7 +213,18 @@ async function submitOrder() {
                   type="text"
                   placeholder="Example Games GmbH"
                   required
+                  @blur="touched.companyName = true"
+                  :aria-invalid="showError('companyName')"
+                  :aria-describedby="showError('companyName') ? 'companyName-error' : undefined"
                 />
+                <p
+                  v-if="showError('companyName')"
+                  id="companyName-error"
+                  class="error-message"
+                  role="alert"
+                >
+                  {{ errors.companyName }}
+                </p>
               </div>
 
               <div class="form-field">
@@ -226,7 +247,18 @@ async function submitOrder() {
                 type="text"
                 placeholder="John"
                 required
+                @blur="touched.firstName = true"
+                :aria-invalid="showError('firstName')"
+                :aria-describedby="showError('firstName') ? 'firstName-error' : undefined"
               />
+              <p
+                v-if="showError('firstName')"
+                id="firstName-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.firstName }}
+              </p>
             </div>
 
             <div class="form-field">
@@ -238,7 +270,18 @@ async function submitOrder() {
                 type="text"
                 placeholder="Doe"
                 required
+                @blur="touched.lastName = true"
+                :aria-invalid="showError('lastName')"
+                :aria-describedby="showError('lastName') ? 'lastName-error' : undefined"
               />
+              <p
+                v-if="showError('lastName')"
+                id="lastName-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.lastName }}
+              </p>
             </div>
 
             <div class="form-field full-width">
@@ -250,10 +293,12 @@ async function submitOrder() {
                 type="email"
                 placeholder="john@example.com"
                 required
-                :class="{ 'invalid-input': checkoutStore.customer.email && !emailValid }"
+                @blur="touched.email = true"
+                :aria-invalid="showError('email')"
+                :aria-describedby="showError('email') ? 'email-error' : undefined"
               />
-              <p v-if="checkoutStore.customer.email && !emailValid" class="error-message">
-                Please enter a valid email address.
+              <p v-if="showError('email')" id="email-error" class="error-message" role="alert">
+                {{ errors.email }}
               </p>
             </div>
           </div>
@@ -262,7 +307,7 @@ async function submitOrder() {
         <!-- Billing address -->
         <section class="checkout-card">
           <div class="section-heading">
-            <MapPin :size="24" />
+            <MapPin aria-hidden="true" :size="24" />
             <h2>Billing address</h2>
           </div>
 
@@ -276,7 +321,13 @@ async function submitOrder() {
                 type="text"
                 placeholder="Example Street 12"
                 required
+                @blur="touched.street = true"
+                :aria-invalid="showError('street')"
+                :aria-describedby="showError('street') ? 'street-error' : undefined"
               />
+              <p v-if="showError('street')" id="street-error" class="error-message" role="alert">
+                {{ errors.street }}
+              </p>
             </div>
 
             <div class="form-field">
@@ -288,7 +339,18 @@ async function submitOrder() {
                 type="text"
                 placeholder="1010"
                 required
+                @blur="touched.postalCode = true"
+                :aria-invalid="showError('postalCode')"
+                :aria-describedby="showError('postalCode') ? 'postalCode-error' : undefined"
               />
+              <p
+                v-if="showError('postalCode')"
+                id="postalCode-error"
+                class="error-message"
+                role="alert"
+              >
+                {{ errors.postalCode }}
+              </p>
             </div>
 
             <div class="form-field">
@@ -300,7 +362,13 @@ async function submitOrder() {
                 type="text"
                 placeholder="Vienna"
                 required
+                @blur="touched.city = true"
+                :aria-invalid="showError('city')"
+                :aria-describedby="showError('city') ? 'city-error' : undefined"
               />
+              <p v-if="showError('city')" id="city-error" class="error-message" role="alert">
+                {{ errors.city }}
+              </p>
             </div>
 
             <div class="form-field full-width">
@@ -310,6 +378,9 @@ async function submitOrder() {
                 v-model="checkoutStore.customer.country"
                 :disabled="loadingCountries || countryError"
                 required
+                @blur="touched.country = true"
+                :aria-invalid="showError('country')"
+                :aria-describedby="showError('country') ? 'country-error' : undefined"
               >
                 <option disabled value="">
                   {{ loadingCountries ? 'Loading countries...' : 'Select country' }}
@@ -318,8 +389,11 @@ async function submitOrder() {
                   {{ country.name }}
                 </option>
               </select>
+              <p v-if="showError('country')" id="country-error" class="error-message" role="alert">
+                {{ errors.country }}
+              </p>
               <div v-if="countryError" class="country-error">
-                <p class="error-message">Could not load countries.</p>
+                <p class="error-message" role="alert">Could not load countries.</p>
                 <button type="button" @click="loadCountries">Try again</button>
               </div>
             </div>
@@ -329,12 +403,12 @@ async function submitOrder() {
         <!-- Payment simulation -->
         <section class="checkout-card">
           <div class="section-heading">
-            <CreditCard :size="24" />
+            <CreditCard aria-hidden="true" :size="24" />
             <h2>Payment simulation</h2>
           </div>
 
           <div class="payment-method">
-            <CreditCard :size="28" />
+            <CreditCard aria-hidden="true" :size="28" />
 
             <div>
               <strong>Demo payment</strong>
@@ -350,7 +424,7 @@ async function submitOrder() {
 
         <div v-for="item in cartStore.items" :key="item.product.id" class="summary-item">
           <div class="product-icon">
-            <Layers :size="28" />
+            <Layers aria-hidden="true" :size="28" />
           </div>
 
           <div class="summary-product">
@@ -376,15 +450,23 @@ async function submitOrder() {
 
         <!-- TODO: Independently implement legal checkout requirements -->
 
-        <button type="submit" class="primary-button" :disabled="!canSubmit">
-          Run demo order
-          <ArrowRight :size="20" />
+        <p v-if="!canSubmit" id="checkout-hint" class="simulation-note">
+          Complete all required fields with valid information to enable the demo order.
+        </p>
+        <button
+          type="submit"
+          class="primary-button"
+          :disabled="!canSubmit"
+          :aria-describedby="!canSubmit ? 'checkout-hint' : undefined"
+        >
+          Review order
+          <ArrowRight aria-hidden="true" :size="20" />
         </button>
 
         <p class="simulation-note">University project · Simulated purchase</p>
 
         <RouterLink to="/cart" class="back-link">
-          <ArrowLeft :size="18" />
+          <ArrowLeft aria-hidden="true" :size="18" />
           Back to cart
         </RouterLink>
       </aside>
@@ -663,17 +745,17 @@ async function submitOrder() {
   cursor: not-allowed;
 }
 
-/* Email validation */
-.form-field input.invalid-input {
-  border-color: #ef7777;
+/* Field validation */
+.form-field [aria-invalid='true'] {
+  border-color: var(--color-error, #ef7777);
 }
 
-.form-field input.invalid-input:focus {
-  outline-color: #ef7777;
+.form-field [aria-invalid='true']:focus {
+  outline-color: var(--color-error, #ef7777);
 }
 
 .error-message {
-  color: #ef7777;
+  color: var(--color-error, #ef7777);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -814,5 +896,8 @@ async function submitOrder() {
   .company-details {
     padding: 1rem;
   }
+}
+.required-note {
+  margin-bottom: 1.5rem;
 }
 </style>

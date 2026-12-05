@@ -13,6 +13,7 @@ import {
 } from '@lucide/vue'
 import TerrainPreview from '@/components/TerrainPreview.vue'
 import PurchaseSection from '@/components/home/PurchaseSection.vue'
+
 const platforms = [
   { name: 'Unity', description: 'Game Engine', icon: Box },
   { name: 'Unreal Engine', description: 'Game Engine', icon: Gamepad2 },
@@ -42,128 +43,130 @@ const workflowSteps = [
 </script>
 
 <template>
-  <section class="hero">
-    <div class="hero-container">
-      <h1>
-        Generate worlds.
-        <span>Without limits.</span>
-      </h1>
+  <main class="home-page">
+    <section class="hero">
+      <div class="hero-container">
+        <h1>
+          Generate worlds.
+          <span>Without limits.</span>
+        </h1>
 
-      <p>Procedural world generation software for game developers.</p>
+        <p>Procedural world generation software for game developers.</p>
 
-      <RouterLink to="/product" class="explore-button">
-        Explore WorldGen <span aria-hidden="true">→</span>
-      </RouterLink>
-    </div>
-  </section>
-
-  <section class="features">
-    <article class="feature">
-      <div class="feature-icon">
-        <Layers size="2rem" aria-hidden="true" />
+        <RouterLink to="/product" class="explore-button">
+          Explore WorldGen <span aria-hidden="true">→</span>
+        </RouterLink>
       </div>
+    </section>
 
-      <div class="feature-content">
-        <h2>Procedural Generation</h2>
-        <p>Create vast, unique worlds with powerful and flexible generation tools.</p>
-      </div>
-    </article>
-
-    <article class="feature">
-      <div class="feature-icon">
-        <SlidersHorizontal size="2rem" aria-hidden="true" />
-      </div>
-
-      <div class="feature-content">
-        <h2>Highly Customizable</h2>
-        <p>Shape your worlds with modular algorithms and intuitive controls.</p>
-      </div>
-    </article>
-
-    <article class="feature">
-      <div class="feature-icon">
-        <Zap size="2rem" aria-hidden="true" />
-      </div>
-
-      <div class="feature-content">
-        <h2>Built for Games</h2>
-        <p>Designed for performance, scalability, and seamless integration.</p>
-      </div>
-    </article>
-  </section>
-
-  <section class="showcase">
-    <div class="showcase-heading">
-      <p class="showcase-eyebrow">Interactive Product Demo</p>
-      <h2>From Noise to Worlds.</h2>
-      <p>Experiment with procedural generation and create your own unique landscape.</p>
-    </div>
-
-    <TerrainPreview />
-
-    <div class="showcase-benefits">
-      <div><Layers :size="22" aria-hidden="true" /><span>Multiple algorithms</span></div>
-      <div><Shuffle :size="22" aria-hidden="true" /><span>Seed-based generation</span></div>
-      <div>
-        <SlidersHorizontal :size="22" aria-hidden="true" /><span>Real-time customization</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="platforms">
-    <div class="showcase-heading">
-      <p class="showcase-eyebrow">Built for your workflow</p>
-      <h2>Create here. Build anywhere.</h2>
-      <p>Bring your procedurally generated worlds into your favorite game engine.</p>
-    </div>
-
-    <div class="platform-grid">
-      <article v-for="platform in platforms" :key="platform.name" class="platform-card">
-        <component :is="platform.icon" :size="32" aria-hidden="true" />
-        <h3>{{ platform.name }}</h3>
-        <p>{{ platform.description }}</p>
-      </article>
-    </div>
-
-    <ul class="export-formats">
-      <li v-for="format in exportFormats" :key="format">
-        <CodeXml :size="16" aria-hidden="true" />
-        <span>{{ format }}</span>
-      </li>
-    </ul>
-    <p class="demo-note">
-      Planned export formats and engine compatibility for the full product; exports are not included
-      in this demo.
-    </p>
-  </section>
-
-  <section class="workflow">
-    <div class="showcase-heading">
-      <p class="showcase-eyebrow">From idea to reality</p>
-      <h2>Your world in three steps.</h2>
-      <p>From your first seed to your next game world.</p>
-    </div>
-
-    <ol class="workflow-grid">
-      <li v-for="(step, index) in workflowSteps" :key="step.title" class="workflow-step">
-        <div class="step-marker">
-          <span>{{ String(index + 1).padStart(2, '0') }}</span>
+    <section class="features">
+      <article class="feature">
+        <div class="feature-icon">
+          <Layers size="2rem" aria-hidden="true" />
         </div>
-        <div v-if="index < workflowSteps.length - 1" class="step-connector"></div>
-        <component :is="step.icon" class="step-icon" :size="28" aria-hidden="true" />
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.description }}</p>
-      </li>
-    </ol>
-  </section>
-  <PurchaseSection />
+
+        <div class="feature-content">
+          <h2>Procedural Generation</h2>
+          <p>Create vast, unique worlds with powerful and flexible generation tools.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="feature-icon">
+          <SlidersHorizontal size="2rem" aria-hidden="true" />
+        </div>
+
+        <div class="feature-content">
+          <h2>Highly Customizable</h2>
+          <p>Shape your worlds with modular algorithms and intuitive controls.</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="feature-icon">
+          <Zap size="2rem" aria-hidden="true" />
+        </div>
+
+        <div class="feature-content">
+          <h2>Built for Games</h2>
+          <p>Designed for performance, scalability, and seamless integration.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="showcase">
+      <div class="showcase-heading">
+        <p class="showcase-eyebrow">Interactive Product Demo</p>
+        <h2>From Noise to Worlds.</h2>
+        <p>Experiment with procedural generation and create your own unique landscape.</p>
+      </div>
+
+      <TerrainPreview />
+
+      <div class="showcase-benefits">
+        <div><Layers :size="22" aria-hidden="true" /><span>Multiple algorithms</span></div>
+        <div><Shuffle :size="22" aria-hidden="true" /><span>Seed-based generation</span></div>
+        <div>
+          <SlidersHorizontal :size="22" aria-hidden="true" /><span>Real-time customization</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="platforms">
+      <div class="showcase-heading">
+        <p class="showcase-eyebrow">Built for your workflow</p>
+        <h2>Create here. Build anywhere.</h2>
+        <p>Bring your procedurally generated worlds into your favorite game engine.</p>
+      </div>
+
+      <div class="platform-grid">
+        <article v-for="platform in platforms" :key="platform.name" class="platform-card">
+          <component :is="platform.icon" :size="32" aria-hidden="true" />
+          <h3>{{ platform.name }}</h3>
+          <p>{{ platform.description }}</p>
+        </article>
+      </div>
+
+      <ul class="export-formats">
+        <li v-for="format in exportFormats" :key="format">
+          <CodeXml :size="16" aria-hidden="true" />
+          <span>{{ format }}</span>
+        </li>
+      </ul>
+      <p class="demo-note">
+        Planned export formats and engine compatibility for the full product; exports are not
+        included in this demo.
+      </p>
+    </section>
+
+    <section class="workflow">
+      <div class="showcase-heading">
+        <p class="showcase-eyebrow">From idea to reality</p>
+        <h2>Your world in three steps.</h2>
+        <p>From your first seed to your next game world.</p>
+      </div>
+
+      <ol class="workflow-grid">
+        <li v-for="(step, index) in workflowSteps" :key="step.title" class="workflow-step">
+          <div class="step-marker">
+            <span>{{ String(index + 1).padStart(2, '0') }}</span>
+          </div>
+          <div v-if="index < workflowSteps.length - 1" class="step-connector"></div>
+          <component :is="step.icon" class="step-icon" :size="28" aria-hidden="true" />
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.description }}</p>
+        </li>
+      </ol>
+    </section>
+    <PurchaseSection />
+  </main>
 </template>
 
 <style scoped>
 .hero {
   position: relative;
   isolation: isolate;
-
+  overflow: hidden;
   min-height: 480px;
   display: flex;
   align-items: center;
@@ -235,7 +238,7 @@ const workflowSteps = [
 
   transform: translate(-50%, -50%) rotate(-25deg);
 
-  opacity: 0.65;
+  opacity: 0.1;
   z-index: -1;
   pointer-events: none;
 }
@@ -244,7 +247,7 @@ const workflowSteps = [
   width: var(--container-width);
   max-width: var(--max-width);
   margin: 0 auto;
-
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
@@ -566,5 +569,51 @@ const workflowSteps = [
 
 .showcase-benefits {
   font-size: var(--font-size-base);
+}
+
+.landscape-figure {
+  margin: 0;
+}
+
+.landscape-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.landscape-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.landscape-figure a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .hero::before {
+    opacity: 0.05;
+  }
+}
+
+@media (max-width: 480px) {
+  .feature {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+
+  .feature svg {
+    flex-shrink: 0;
+  }
+
+  .feature h2,
+  .feature h3 {
+    overflow-wrap: anywhere;
+  }
 }
 </style>

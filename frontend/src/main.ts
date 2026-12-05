@@ -1,5 +1,5 @@
 import './assets/main.css'
-
+import '@fontsource/montserrat/800.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
