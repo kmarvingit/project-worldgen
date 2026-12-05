@@ -78,6 +78,11 @@ const router = createRouter({
       name: 'about-us',
       component: () => import('@/views/AboutView.vue'),
     },
+    {
+      path: '/order-review',
+      name: 'order-review',
+      component: () => import('@/views/OrderReviewView.vue'),
+    },
   ],
 })
 

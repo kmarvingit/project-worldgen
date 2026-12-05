@@ -3,7 +3,6 @@ import { useRouter } from 'vue-router'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useCartStore } from '@/stores/cartStore'
 import { useCheckoutStore } from '@/stores/checkoutStore'
-import { useOrderStore } from '@/stores/orderStore'
 import { formatPrice } from '@/utils/formatPrice'
 import CheckoutSteps from '@/components/checkout/CheckoutSteps.vue'
 import type { Country } from '@/types/country'
@@ -46,7 +45,6 @@ onMounted(loadCountries)
 const router = useRouter()
 const cartStore = useCartStore()
 const checkoutStore = useCheckoutStore()
-const orderStore = useOrderStore()
 
 const emailRegex =
   /^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
@@ -80,7 +78,7 @@ const errors = computed(() => ({
   email: !checkoutStore.customer.email.trim()
     ? 'Please enter your email address.'
     : !emailValid.value
-      ? 'Please enter a valid email address.'
+      ? 'Please enter a valid email address, e.g. john@example.com.'
       : '',
   street: !checkoutStore.customer.street.trim() ? 'Please enter your street and house number.' : '',
   postalCode: !checkoutStore.customer.postalCode.trim() ? 'Please enter your postal code.' : '',
@@ -103,37 +101,9 @@ const canSubmit = computed(
     !loadingCountries.value && !countryError.value && formValid.value && cartStore.items.length > 0,
 )
 
-async function submitOrder() {
-  if (!canSubmit.value) {
-    return
-  }
-
-  const order = orderStore.createOrder(cartStore.items)
-
-  if (!order) {
-    return
-  }
-
-  cartStore.clearCart()
-
-  Object.assign(checkoutStore.customer, {
-    customerType: 'private',
-    companyName: '',
-    vatId: '',
-    firstName: '',
-    lastName: '',
-    email: '',
-    street: '',
-    postalCode: '',
-    city: '',
-    country: '',
-  })
-
-  for (const field of Object.keys(touched) as Field[]) {
-    touched[field] = false
-  }
-
-  await router.push('/order-confirmation')
+async function reviewOrder() {
+  if (!canSubmit.value) return
+  await router.push('/order-review')
 }
 </script>
 
@@ -162,7 +132,7 @@ async function submitOrder() {
     </div>
 
     <!-- Checkout form -->
-    <form v-else class="checkout-layout" novalidate @submit.prevent="submitOrder">
+    <form v-else class="checkout-layout" novalidate @submit.prevent="reviewOrder">
       <div class="checkout-details">
         <!-- Personal information -->
         <section class="checkout-card">
@@ -489,7 +459,7 @@ async function submitOrder() {
           :disabled="!canSubmit"
           :aria-describedby="!canSubmit ? 'checkout-hint' : undefined"
         >
-          Run demo order
+          Review order
           <ArrowRight aria-hidden="true" :size="20" />
         </button>
 
