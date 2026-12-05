@@ -88,6 +88,11 @@ const router = createRouter({
       name: 'accessibility',
       component: () => import('@/views/AccessibilityView.vue'),
     },
+    {
+      path: '/imprint',
+      name: 'imprint',
+      component: () => import('@/views/ImprintView.vue'),
+    },
   ],
 
   scrollBehavior(_to, _from, savedPosition) {
