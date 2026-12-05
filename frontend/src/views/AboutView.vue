@@ -24,17 +24,56 @@ import BrandMark from '@/components/BrandMark.vue'
 
     <BrandShowcase>
       <template #word-description>
-        <!-- Add your own explanation of the word mark here. -->
+        <details class="brand-faq">
+          <summary>What does "Project WorldGen" mean?</summary>
+          <p>
+            "WorldGen" is short for "world generation". The "Gen” in the name also hints at
+            "genesis", the creation of a world. "Project" reflects how game developers use the tool:
+            they start with an idea and shape a world for their own game.
+          </p>
+        </details>
       </template>
+
       <template #symbol-description>
-        <!-- Add your own explanation of the figurative mark here. -->
+        <details class="brand-faq">
+          <summary>What do the mountain and layers represent?</summary>
+          <p>
+            The three stacked layers show how a landscape takes shape. The curved lines represent
+            elevation on a map, while the mountain shows that same idea in three dimensions.
+          </p>
+        </details>
       </template>
+
       <template #motion-description>
-        <!-- Add your own explanation of the motion mark here. -->
+        <details class="brand-faq">
+          <summary>Why does the logo build from the bottom up?</summary>
+          <p>
+            The animation starts with the base (our what), adds the middle layer (the terrain), and
+            finishes the terrain with the mountain. The name "Project WorldGen" appears last, once
+            the world has taken shape.
+          </p>
+        </details>
       </template>
     </BrandShowcase>
 
-    <!-- Add the researched Nice classes and your reasoning here before submission. -->
+    <details>
+      <summary>Which Nice class applies to the Project WorldGen marks?</summary>
+
+      <p>
+        Our word mark, mountain symbol and motion mark all identify the same product: downloadable
+        software that game developers use to generate terrain. This places all three marks in Nice
+        Class 9.
+      </p>
+
+      <p>
+        <a
+          href="https://euipo.europa.eu/ec2/search/find?language=de&amp;text=herunterladbare+Software&amp;harmonised=true"
+        >
+          EUIPO TMclass search for “herunterladbare Software”
+        </a>
+        (accessed 5 December 2026)
+      </p>
+    </details>
   </main>
 </template>
 
@@ -106,5 +145,37 @@ h1 {
   .about-page {
     width: 90%;
   }
+}
+
+.brand-faq {
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.brand-faq summary {
+  padding: 0.875rem 0;
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.brand-faq summary::marker {
+  color: var(--color-accent);
+}
+
+.brand-faq summary:hover {
+  text-decoration: underline;
+}
+
+.brand-faq summary:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.brand-faq p {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
 }
 </style>
