@@ -52,10 +52,9 @@ const phases = [
 
 .motion-brand {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
 }
 
@@ -64,9 +63,6 @@ const phases = [
 }
 
 .brand-name {
-  position: relative;
-  top: 0.25em;
-
   font-family: var(--font-brand);
   font-size: 1.4rem;
   font-weight: 800;

@@ -15,7 +15,7 @@ import MotionMark from './MotionMark.vue'
       <article class="brand-card">
         <p class="number">01 / WORD MARK</p>
         <div class="brand-stage">
-          <span class="wordmark">Project WorldGen</span>
+          <span class="wordmark">Project <span class="accent">WorldGen</span></span>
         </div>
         <h3>Word mark</h3>
         <slot name="word-description">
@@ -110,6 +110,11 @@ import MotionMark from './MotionMark.vue'
   color: var(--color-text-muted);
   margin: 0.25rem 0;
 }
+
+.accent {
+  color: var(--color-accent);
+}
+
 @media (max-width: 1050px) {
   .brand-grid {
     grid-template-columns: 1fr;
