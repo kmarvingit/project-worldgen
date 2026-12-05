@@ -69,12 +69,12 @@ withDefaults(
 
 /* Middle layer */
 .layer-middle {
-  bottom: 12%;
+  bottom: 10%;
 }
 
 /* Mountains and terrain */
 .layer-top {
-  bottom: 24%;
+  bottom: 20%;
 }
 
 /* Animation */
