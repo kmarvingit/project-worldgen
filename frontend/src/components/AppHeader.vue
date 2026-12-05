@@ -379,7 +379,6 @@ nav .cart-button.router-link-exact-active {
     justify-content: space-between;
   }
 }
-
 .brand {
   gap: 0.5rem;
   font-family: var(--font-brand, sans-serif);
@@ -406,6 +405,24 @@ nav .cart-button.router-link-exact-active {
 }
 
 @media (max-width: 450px) {
+  .brand {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .brand {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 330px) {
   .brand {
     font-size: 0.7rem;
   }
