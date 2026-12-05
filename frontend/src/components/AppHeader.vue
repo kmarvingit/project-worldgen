@@ -295,7 +295,6 @@ nav .cart-button.router-link-exact-active {
   }
 
   .header-container {
-    width: 92%;
     gap: 0.75rem;
   }
 

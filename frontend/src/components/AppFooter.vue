@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Heart } from '@lucide/vue'
 </script>
+
 <template>
   <footer class="app-footer">
     <div class="footer-container">
@@ -9,38 +10,39 @@ import { Heart } from '@lucide/vue'
         <p>Procedural world generation software.</p>
       </div>
 
-      <nav aria-label="Footer navigation">
-        <h2>Quick links</h2>
+      <div class="footer-links">
+        <nav aria-label="Footer navigation">
+          <h2>Quick links</h2>
 
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about-us">About us</RouterLink>
-        <RouterLink to="/product">Product</RouterLink>
-        <RouterLink to="/contact">Contact</RouterLink>
-        <RouterLink to="/cart">Cart</RouterLink>
-      </nav>
+          <RouterLink to="/">Home</RouterLink>
+          <RouterLink to="/about-us">About us</RouterLink>
+          <RouterLink to="/product">Product</RouterLink>
+          <RouterLink to="/contact">Contact</RouterLink>
+          <RouterLink to="/cart">Cart</RouterLink>
+        </nav>
 
-      <nav aria-label="Legal navigation">
-        <h2>Legal</h2>
+        <nav aria-label="Legal navigation">
+          <h2>Legal</h2>
 
-        <RouterLink to="/imprint">Imprint</RouterLink>
-        <RouterLink to="/privacy">Privacy</RouterLink>
-        <RouterLink to="/license">License</RouterLink>
-        <RouterLink to="/accessibility">Accessibility</RouterLink>
-      </nav>
+          <RouterLink to="/imprint">Imprint</RouterLink>
+          <RouterLink to="/privacy">Privacy</RouterLink>
+          <RouterLink to="/license">License</RouterLink>
+          <RouterLink to="/accessibility">Accessibility</RouterLink>
+        </nav>
+      </div>
     </div>
 
     <div class="footer-bottom">
-      <div>
-        <p>&copy; 2026 Project WorldGen</p>
-      </div>
-      <div>Made with <Heart :size="18" aria-hidden="true" /></div>
+      <p>&copy; 2026 Project WorldGen</p>
+
+      <div class="footer-made-with">Made with <Heart :size="18" aria-hidden="true" /></div>
     </div>
   </footer>
 </template>
 
 <style scoped>
 .app-footer {
-  padding: 2rem 5% 1rem;
+  padding: 2rem 0 1rem;
   background-color: var(--color-surface);
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
@@ -48,26 +50,30 @@ import { Heart } from '@lucide/vue'
 }
 
 .footer-container {
-  max-width: var(--max-width, 1600px);
+  width: var(--container-width);
+  max-width: var(--max-width, 1200px);
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  display: flex;
+  align-items: flex-start;
   gap: 2rem;
 }
 
-.footer-bottom {
-  max-width: var(--max-width, 1600px);
-  margin: 2rem auto 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
-  font-size: 0.875rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.footer-brand {
+  flex: 1;
+  min-width: 0;
 }
 
-.footer-brand {
+.footer-links {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 2rem;
   min-width: 0;
+}
+
+.footer-brand p {
+  margin: 0 0 1rem;
 }
 
 .footer-title {
@@ -77,65 +83,85 @@ import { Heart } from '@lucide/vue'
   font-weight: 800;
 }
 
-nav {
+.footer-links nav {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75rem;
+  justify-content: flex-start;
+  text-align: left;
   min-width: 0;
+  gap: 0.75rem;
 }
 
-nav h2 {
+.footer-links nav h2 {
   margin: 0 0 0.5rem;
   font-size: 1rem;
   color: var(--color-text);
+  text-align: left;
 }
 
-nav a {
+.footer-links nav a {
   color: var(--color-text-muted);
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 0.2rem;
+  text-align: left;
 }
 
-nav a:hover {
+.footer-links nav a:hover,
+.footer-links nav a:focus-visible {
   color: var(--color-accent);
+  text-decoration: underline;
 }
 
 .footer-bottom {
-  max-width: var(--max-width, 1600px);
+  width: var(--container-width);
+  max-width: var(--max-width, 1200px);
   margin: 2rem auto 0;
   padding-top: 1rem;
   border-top: 1px solid var(--color-border);
   font-size: 0.875rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-made-with {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 @media (max-width: 768px) {
   .footer-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-direction: column;
   }
 
-  .footer-brand {
-    grid-column: 1 / -1;
+  .footer-links {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 3rem;
+    flex-wrap: wrap;
   }
 }
 
 @media (max-width: 480px) {
-  .footer-container {
-    grid-template-columns: minmax(0, 1fr);
+  .footer-links {
     gap: 1.5rem;
   }
 
   .app-footer {
-    padding: 1.5rem 5%;
+    padding: 1.5rem 0;
   }
-}
 
-footer a {
-  text-decoration: none;
-}
-
-footer a:hover,
-footer a:focus-visible {
-  text-decoration: underline;
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 </style>

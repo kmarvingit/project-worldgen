@@ -89,6 +89,14 @@ const router = createRouter({
       component: () => import('@/views/AccessibilityView.vue'),
     },
   ],
+
+  scrollBehavior(_to, _from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    }
+
+    return { top: 0, left: 0 }
+  },
 })
 
 export default router
