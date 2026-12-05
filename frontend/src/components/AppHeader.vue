@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { Menu, X, ShoppingCart, Sun, Moon } from '@lucide/vue'
 import { useCartStore } from '@/stores/cartStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import logo from '@/assets/images/brand/logo.png'
 
 const emit = defineEmits<{
   'toggle-theme': []
@@ -56,19 +57,7 @@ watch(() => route.fullPath, closeMenu)
   >
     <div class="header-container">
       <RouterLink to="/" class="brand" @click="closeMenu">
-        <svg
-          class="brand-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 2 22 7 12 12 2 7Z" />
-          <path d="m2 12 10 5 10-5" />
-          <path d="m2 17 10 5 10-5" />
-        </svg>
+        <img :src="logo" alt="Project WorldGen logo" class="brand-icon" />
         <span>Project <span class="accent">WorldGen</span></span>
       </RouterLink>
 
@@ -100,6 +89,7 @@ watch(() => route.fullPath, closeMenu)
       <div id="header-navigation" class="header-navigation" :class="{ 'is-open': menuOpen }">
         <nav aria-label="Main navigation">
           <RouterLink to="/" @click="closeMenu">Home</RouterLink>
+          <RouterLink to="/about-us" @click="closeMenu">About us</RouterLink>
           <RouterLink to="/product" @click="closeMenu">Product</RouterLink>
           <RouterLink to="/contact" @click="closeMenu">Contact</RouterLink>
           <RouterLink to="/cart" class="cart-button" @click="closeMenu">
@@ -406,6 +396,31 @@ nav .cart-button.router-link-exact-active {
     padding-top: 1rem;
     border-top: 1px solid var(--color-border);
     justify-content: space-between;
+  }
+}
+
+.brand {
+  gap: 0.5rem;
+  font-family: var(--font-brand, sans-serif);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.brand-icon {
+  display: block;
+  width: 3.5rem;
+  height: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+  .brand {
+    font-size: 1.35rem;
+  }
+
+  .brand-icon {
+    width: 3rem;
   }
 }
 </style>
