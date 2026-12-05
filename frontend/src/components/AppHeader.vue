@@ -8,9 +8,6 @@ import logo from '@/assets/images/brand/logo.png'
 
 const emit = defineEmits<{
   'toggle-theme': []
-  'increase-font-size': []
-  'decrease-font-size': []
-  'reset-font-size': []
 }>()
 
 const route = useRoute()
@@ -56,11 +53,12 @@ watch(() => route.fullPath, closeMenu)
     @keydown.esc="closeMenuWithEscape"
   >
     <div class="header-container">
-      <RouterLink to="/" class="brand" @click="closeMenu">
-        <img :src="logo" alt="Project WorldGen logo" class="brand-icon" />
-        <span>Project <span class="accent">WorldGen</span></span>
-      </RouterLink>
-
+      <div>
+        <RouterLink aria-label="Project WorldGen – Home" to="/" class="brand" @click="closeMenu">
+          <img :src="logo" alt="Project WorldGen logo" class="brand-icon" />
+          <span class="brand-name">Project <span class="accent">WorldGen</span></span>
+        </RouterLink>
+      </div>
       <div class="mobile-actions">
         <RouterLink
           to="/cart"
@@ -73,6 +71,7 @@ watch(() => route.fullPath, closeMenu)
         </RouterLink>
 
         <button
+          :title="menuOpen ? 'Close navigation' : 'Open navigation'"
           ref="menuButton"
           type="button"
           class="menu-toggle"
@@ -98,27 +97,9 @@ watch(() => route.fullPath, closeMenu)
         </nav>
 
         <div class="header-controls">
-          <div class="font-size-controls" role="group" aria-label="Font size">
-            <button
-              type="button"
-              aria-label="Decrease font size"
-              @click="emit('decrease-font-size')"
-            >
-              A−
-            </button>
-            <button type="button" aria-label="Reset font size" @click="emit('reset-font-size')">
-              A
-            </button>
-            <button
-              type="button"
-              aria-label="Increase font size"
-              @click="emit('increase-font-size')"
-            >
-              A+
-            </button>
-          </div>
           <button
             type="button"
+            :title="settingsStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
             class="theme-button"
             :aria-label="
               settingsStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
@@ -308,7 +289,7 @@ nav .cart-button.router-link-exact-active {
 }
 
 /* Mobile navigation: use the same links and controls as on desktop. */
-@media (max-width: 1200px) {
+@media (max-width: 1100px) {
   .app-header.menu-open {
     background: var(--color-background);
   }
@@ -335,7 +316,7 @@ nav .cart-button.router-link-exact-active {
   .mobile-cart {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #101c19;
+    color: var(--color-background);
     font-weight: 600;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -421,6 +402,18 @@ nav .cart-button.router-link-exact-active {
 
   .brand-icon {
     width: 3rem;
+  }
+}
+
+@media (max-width: 450px) {
+  .brand {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 310px) {
+  .brand-name {
+    display: none;
   }
 }
 </style>

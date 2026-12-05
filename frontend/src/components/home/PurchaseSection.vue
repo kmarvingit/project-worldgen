@@ -51,6 +51,23 @@ const benefits = [
 </template>
 
 <style scoped>
+.purchase-button svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 350px) {
+  .purchase-button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+}
+
 .purchase-section {
   width: var(--container-width);
   max-width: var(--max-width);

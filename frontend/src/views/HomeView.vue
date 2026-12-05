@@ -166,7 +166,7 @@ const workflowSteps = [
 .hero {
   position: relative;
   isolation: isolate;
-
+  overflow: hidden;
   min-height: 480px;
   display: flex;
   align-items: center;
@@ -247,7 +247,7 @@ const workflowSteps = [
   width: var(--container-width);
   max-width: var(--max-width);
   margin: 0 auto;
-
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
@@ -596,6 +596,24 @@ const workflowSteps = [
 @media (max-width: 768px) {
   .hero::before {
     opacity: 0.05;
+  }
+}
+
+@media (max-width: 480px) {
+  .feature {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+
+  .feature svg {
+    flex-shrink: 0;
+  }
+
+  .feature h2,
+  .feature h3 {
+    overflow-wrap: anywhere;
   }
 }
 </style>

@@ -73,6 +73,7 @@ body {
   font-size: var(--font-size-base);
   color: var(--color-text);
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 h1 {
