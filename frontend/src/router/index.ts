@@ -83,6 +83,11 @@ const router = createRouter({
       name: 'order-review',
       component: () => import('@/views/OrderReviewView.vue'),
     },
+    {
+      path: '/accessibility',
+      name: 'accessibility',
+      component: () => import('@/views/AccessibilityView.vue'),
+    },
   ],
 })
 
