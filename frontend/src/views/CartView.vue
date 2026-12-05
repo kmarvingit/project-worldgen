@@ -6,8 +6,8 @@ const cartStore = useCartStore()
 </script>
 
 <template>
-  <section>
-    <main class="cart-page">
+  <main class="cart-page">
+    <section>
       <h1>Your shopping cart</h1>
 
       <div v-if="cartStore.items.length === 0" class="empty-cart">
@@ -72,8 +72,8 @@ const cartStore = useCartStore()
           </RouterLink>
         </section>
       </div>
-    </main>
-  </section>
+    </section>
+  </main>
 </template>
 
 <style scoped>
