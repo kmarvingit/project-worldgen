@@ -28,6 +28,7 @@ import { Heart } from '@lucide/vue'
           <RouterLink to="/privacy">Privacy</RouterLink>
           <RouterLink to="/license">License</RouterLink>
           <RouterLink to="/accessibility">Accessibility</RouterLink>
+          <RouterLink to="/copyright">Copyright</RouterLink>
         </nav>
       </div>
     </div>
