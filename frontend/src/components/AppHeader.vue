@@ -408,4 +408,62 @@ nav .cart-button.router-link-exact-active {
     justify-content: space-between;
   }
 }
+<<<<<<< Updated upstream
+=======
+
+.brand {
+  gap: 0.5rem;
+  font-family: var(--font-brand, sans-serif);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.brand-icon {
+  display: block;
+  width: 3.5rem;
+  height: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+  .brand {
+    font-size: 1.35rem;
+  }
+
+  .brand-icon {
+    width: 3rem;
+  }
+}
+
+@media (max-width: 450px) {
+  .brand {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .brand {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 310px) {
+  .brand-name {
+    display: none;
+  }
+}
+>>>>>>> Stashed changes
 </style>
