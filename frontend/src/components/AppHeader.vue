@@ -416,13 +416,13 @@ nav .cart-button.router-link-exact-active {
   }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 370px) {
   .brand {
     font-size: 0.8rem;
   }
 }
 
-@media (max-width: 320px) {
+@media (max-width: 330px) {
   .brand {
     font-size: 0.7rem;
   }
