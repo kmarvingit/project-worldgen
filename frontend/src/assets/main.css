@@ -29,19 +29,25 @@
   --color-accent-soft: #cdded1;
 
   color-scheme: light;
+  --color-terrain-seed: #5dfdba;
+  --color-terrain-text: #ffffff;
 }
 
 :root {
   --color-background: #101c19;
   --color-surface: #0b1512;
-  --color-accent: #55d6a0;
+  --color-accent: #5dfdba;
   --color-text: #eef7f2;
   --color-text-muted: #b9cdc3;
   --color-border: #607d70;
+  --color-terrain-background: #101c19;
 
   --font-family: Arial, Helvetica, sans-serif;
   --max-width: 1600px;
   --container-width: 82%;
+
+  --color-terrain-seed: #5dfdba;
+  --color-terrain-text: #ffffff;
 
   /* Typography */
   --font-size-xs: 0.75rem;

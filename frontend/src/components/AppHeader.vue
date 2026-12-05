@@ -125,8 +125,8 @@ watch(() => route.fullPath, closeMenu)
             "
             @click="emit('toggle-theme')"
           >
-            <Sun v-if="settingsStore.theme === 'dark'" :size="22" />
-            <Moon v-else :size="22" />
+            <Sun aria-hidden="true" v-if="settingsStore.theme === 'dark'" :size="22" />
+            <Moon aria-hidden="true" v-else :size="22" />
           </button>
         </div>
       </div>
@@ -308,7 +308,7 @@ nav .cart-button.router-link-exact-active {
 }
 
 /* Mobile navigation: use the same links and controls as on desktop. */
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .app-header.menu-open {
     background: var(--color-background);
   }

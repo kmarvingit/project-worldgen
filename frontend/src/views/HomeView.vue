@@ -238,7 +238,7 @@ const workflowSteps = [
 
   transform: translate(-50%, -50%) rotate(-25deg);
 
-  opacity: 0.3;
+  opacity: 0.1;
   z-index: -1;
   pointer-events: none;
 }
@@ -593,11 +593,9 @@ const workflowSteps = [
   text-decoration: underline;
 }
 
-/*
 @media (max-width: 768px) {
   .hero::before {
-    opacity: 0.1;
+    opacity: 0.05;
   }
 }
-  */
 </style>

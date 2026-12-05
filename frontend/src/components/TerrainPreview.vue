@@ -520,7 +520,7 @@ function resetParameters() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--color-background);
+  background-color: var(--color-terrain-background);
   padding: 1.5rem;
 }
 
@@ -546,13 +546,13 @@ canvas.top-down {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  color: var(--color-text-muted);
+  color: var(--color-terrain-text);
   font-size: 0.75rem;
   margin-top: 1rem;
 }
 
 .active-seed {
-  color: var(--color-accent);
+  color: var(--color-terrain-seed);
   overflow-wrap: anywhere;
 }
 
@@ -716,7 +716,7 @@ button:not(:disabled):hover {
   margin: 0;
   padding: 0;
   font-size: 0.8125rem;
-  color: var(--color-text);
+  color: var(--color-terrain-text);
 }
 .terrain-legend li {
   display: flex;
