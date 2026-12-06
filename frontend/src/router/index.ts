@@ -93,6 +93,11 @@ const router = createRouter({
       name: 'imprint',
       component: () => import('@/views/ImprintView.vue'),
     },
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/PrivacyPolicyView.vue'),
+    },
   ],
 
   scrollBehavior(_to, _from, savedPosition) {
