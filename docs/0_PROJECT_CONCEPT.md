@@ -38,6 +38,14 @@ Durch den Erwerb einer Lizenz erhalten Kunden die entsprechenden Nutzungsrechte 
 
 Im Rahmen dieses akademischen Projekts werden das Unternehmen und sämtliche Kaufvorgänge lediglich simuliert. Es finden keine tatsächlichen kommerziellen Transaktionen statt.
 
+## Anmerkungen
+Der Webshop sowie die dazugehörigen rechtlichen Informationen wurden bewusst in englischer Sprache verfasst. Da sich Project WorldGen an internationale Spieleentwickler und Entwicklungsstudios richtet und Englisch in der Softwareentwicklung weitverbreitet ist, soll dadurch eine möglichst große Zielgruppe erreicht werden.
+
+Dabei ist zu erwähnen, dass zur Unterstützung bei der Übersetzung, der sprachlichen Ausarbeitung und der grammatikalischen Korrektur sowohl Übersetzungswerkzeuge als auch KI-gestützte Anwendungen eingesetzt wurden.
+
+Der Einsatz künstlicher Intelligenz wird gesondert in der Datei AI_USAGE.md dokumentiert.
+
+Die Projektdokumentation selbst wird aufgrund des universitären Kontexts überwiegend in deutscher Sprache verfasst.
 
 ## Quellenverzeichnis
 
