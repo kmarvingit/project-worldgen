@@ -36,7 +36,9 @@ import { Heart } from '@lucide/vue'
     <div class="footer-bottom">
       <p>&copy; 2026 Project WorldGen</p>
 
-      <div class="footer-made-with">Made with <Heart :size="18" aria-hidden="true" /></div>
+      <div class="footer-made-with">
+        Made with <Heart :size="18" aria-hidden="true" />by Marvin Kuba
+      </div>
     </div>
   </footer>
 </template>

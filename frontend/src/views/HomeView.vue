@@ -102,14 +102,6 @@ const workflowSteps = [
       </div>
 
       <TerrainPreview />
-
-      <div class="showcase-benefits">
-        <div><Layers :size="22" aria-hidden="true" /><span>Multiple algorithms</span></div>
-        <div><Shuffle :size="22" aria-hidden="true" /><span>Seed-based generation</span></div>
-        <div>
-          <SlidersHorizontal :size="22" aria-hidden="true" /><span>Real-time customization</span>
-        </div>
-      </div>
     </section>
 
     <section class="platforms">
