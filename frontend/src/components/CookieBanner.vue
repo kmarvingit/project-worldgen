@@ -19,6 +19,16 @@ watch(
 </script>
 
 <template>
+  <button
+    v-if="!cookieConsent.isBannerOpen && !cookieConsent.notification"
+    type="button"
+    class="cookie-settings-button"
+    aria-label="Open cookie settings"
+    title="Cookie settings"
+    @click="cookieConsent.openSettings()"
+  >
+    <Cookie :size="32" aria-hidden="true" />
+  </button>
   <section
     v-if="cookieConsent.isBannerOpen || cookieConsent.notification"
     class="cookie-banner"
@@ -256,5 +266,48 @@ a {
   .cookie-actions {
     flex-direction: column;
   }
+}
+
+.cookie-settings-button svg {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
+.cookie-settings-button {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 3.5rem;
+  height: 3.5rem;
+
+  background: var(--color-surface);
+  color: var(--color-accent);
+
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.cookie-settings-button:hover {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.cookie-settings-button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
 }
 </style>
